@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Store\AccountCheckController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\DemoPaymentController;
 use App\Http\Controllers\Store\HomeController;
@@ -18,6 +19,7 @@ Route::post('/locale', LocaleController::class)->name('locale');
 
 Route::get('/topup/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::post('/topup/{slug}', CheckoutController::class)->middleware('throttle:checkout')->name('checkout');
+Route::post('/topup/{slug}/check-account', AccountCheckController::class)->middleware('throttle:account-check')->name('products.check-account');
 
 Route::get('/invoice', [InvoiceController::class, 'lookup'])->name('invoices.lookup');
 Route::post('/invoice', [InvoiceController::class, 'find'])->middleware('throttle:lookup')->name('invoices.find');

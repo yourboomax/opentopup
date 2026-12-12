@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\AccountCheck\AccountCheckManager;
 use App\Fulfillment\FulfillmentManager;
 use App\Payments\PaymentManager;
 use App\Support\StoreSettings;
@@ -17,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(PaymentManager::class);
         $this->app->singleton(FulfillmentManager::class);
+        $this->app->singleton(AccountCheckManager::class);
         $this->app->scoped(StoreSettings::class);
     }
 
@@ -47,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
             ->by('lookup|'.$request->ip())
             ->response($friendly('invoice')));
 
+        RateLimiter::for('account-check', fn (Request $request) => Limit::perMinute($limits['account_check'])->by('account-check|'.$request->ip()));
         RateLimiter::for('invoice', fn (Request $request) => Limit::perMinute($limits['invoice'])->by('invoice|'.$request->ip()));
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute($limits['search'])->by('search|'.$request->ip()));
         RateLimiter::for('webhook', fn (Request $request) => Limit::perMinute($limits['webhook'])->by('webhook|'.$request->ip()));

@@ -113,6 +113,15 @@ enum AccountFieldSet: string
     }
 
     /**
+     * Game accounts have a nickname that a checker can look up. Phone
+     * numbers, meters and emails do not.
+     */
+    public function hasNickname(): bool
+    {
+        return in_array($this, [self::GameId, self::GameIdZone, self::GameIdServer, self::Username], true);
+    }
+
+    /**
      * The single "customer number" string most suppliers expect, for example
      * Mobile Legends wants user ID and zone ID glued together.
      *

@@ -17,7 +17,7 @@ import type {
 } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, ChevronRight, Headphones, Info, Lock, ShieldCheck, ShoppingCart, Zap } from 'lucide-react';
+import { BadgeCheck, Check, ChevronDown, ChevronRight, Headphones, Info, Lock, ShieldCheck, ShoppingCart, UserSearch, Zap } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface ProductDetail {
@@ -37,6 +37,7 @@ interface Props {
     product: ProductDetail;
     paymentMethods: CheckoutPaymentMethod[];
     related: RelatedProduct[];
+    canCheckAccount: boolean;
 }
 
 interface CheckoutForm {
@@ -47,11 +48,17 @@ interface CheckoutForm {
     contact_email: string;
 }
 
+type AccountCheck =
+    | { state: 'idle' | 'loading' }
+    | { state: 'found'; nickname: string }
+    | { state: 'missing'; message: string };
+
 const GROUP_ORDER: PaymentGroup[] = ['qris', 'ewallet', 'virtual_account', 'bank_transfer', 'retail'];
 
-export default function Product({ product, paymentMethods, related }: Props) {
+export default function Product({ product, paymentMethods, related, canCheckAccount }: Props) {
     const t = useT();
     const [confirming, setConfirming] = useState(false);
+    const [check, setCheck] = useState<AccountCheck>({ state: 'idle' });
     const steps = useRef<Record<string, HTMLElement | null>>({});
 
     const form = useForm<CheckoutForm>({
@@ -146,12 +153,22 @@ export default function Product({ product, paymentMethods, related }: Props) {
                                     field={field}
                                     value={form.data.account[field.key] ?? ''}
                                     error={form.errors[`account.${field.key}` as keyof CheckoutForm]}
-                                    onChange={(value) =>
-                                        form.setData('account', { ...form.data.account, [field.key]: value })
-                                    }
+                                    onChange={(value) => {
+                                        form.setData('account', { ...form.data.account, [field.key]: value });
+                                        setCheck({ state: 'idle' });
+                                    }}
                                 />
                             ))}
                         </div>
+                        {canCheckAccount && (
+                            <AccountChecker
+                                slug={product.slug}
+                                account={form.data.account}
+                                check={check}
+                                onCheck={setCheck}
+                                onInvalid={(errors) => form.setError(errors as Record<keyof CheckoutForm, string>)}
+                            />
+                        )}
                         {product.description && (
                             <p className="mt-4 flex gap-2 rounded-xl bg-brand-50 p-3 text-xs leading-relaxed text-brand-900 dark:bg-brand-500/10 dark:text-brand-100">
                                 <Info className="mt-0.5 size-4 shrink-0 text-brand-500" />
@@ -298,6 +315,7 @@ export default function Product({ product, paymentMethods, related }: Props) {
                     {product.fields.map((field) => (
                         <ConfirmRow key={field.key} label={field.label} value={form.data.account[field.key]} mono />
                     ))}
+                    {check.state === 'found' && <ConfirmRow label={t('Nickname')} value={check.nickname} />}
                     <ConfirmRow label={t('Payment')} value={method?.name ?? ''} />
                     <ConfirmRow label={t('WhatsApp')} value={form.data.contact_phone} mono />
                 </div>
@@ -454,6 +472,86 @@ function AccountInput({
                 />
             )}
         </Field>
+    );
+}
+
+function xsrfToken(): string {
+    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
+
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+function AccountChecker({
+    slug,
+    account,
+    check,
+    onCheck,
+    onInvalid,
+}: {
+    slug: string;
+    account: Record<string, string>;
+    check: AccountCheck;
+    onCheck: (check: AccountCheck) => void;
+    onInvalid: (errors: Record<string, string>) => void;
+}) {
+    const t = useT();
+
+    const run = async () => {
+        onCheck({ state: 'loading' });
+
+        try {
+            const response = await fetch(route('products.check-account', { slug }), {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+                body: JSON.stringify({ account }),
+            });
+            const body = await response.json();
+
+            if (response.status === 422) {
+                onInvalid(Object.fromEntries(Object.entries(body.errors as Record<string, string[]>).map(([key, value]) => [key, value[0]])));
+                onCheck({ state: 'idle' });
+            } else if (response.ok && body.found) {
+                onCheck({ state: 'found', nickname: body.nickname });
+            } else {
+                onCheck({ state: 'missing', message: body.message ?? t('Too many attempts. Please wait a minute and try again.') });
+            }
+        } catch {
+            onCheck({ state: 'missing', message: t('Could not reach the server. Try again.') });
+        }
+    };
+
+    return (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button type="button" variant="secondary" size="sm" onClick={run} loading={check.state === 'loading'}>
+                <UserSearch className="size-4" />
+                {t('Check ID')}
+            </Button>
+            <AnimatePresence mode="wait">
+                {check.state === 'found' && (
+                    <motion.span
+                        key="found"
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30"
+                    >
+                        <BadgeCheck className="size-4" />
+                        {check.nickname}
+                    </motion.span>
+                )}
+                {check.state === 'missing' && (
+                    <motion.span
+                        key="missing"
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="text-sm font-medium text-rose-600 dark:text-rose-400"
+                    >
+                        {check.message}
+                    </motion.span>
+                )}
+            </AnimatePresence>
+        </div>
     );
 }
 
