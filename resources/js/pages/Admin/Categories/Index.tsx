@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, Switch } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import { cn } from '@/lib/utils';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -23,17 +24,18 @@ interface CategoryRow {
 
 export default function CategoriesIndex({ categories, icons }: { categories: CategoryRow[]; icons: string[] }) {
     const [editing, setEditing] = useState<CategoryRow | 'new' | null>(null);
+    const t = useT();
 
     return (
         <>
-            <Head title="Categories" />
+            <Head title={t('Categories')} />
             <PageHeader
-                title="Categories"
-                description="Tabs on the home page. Order them with the sort number."
+                title={t('Categories')}
+                description={t('Tabs on the home page. Order them with the sort number.')}
                 actions={
                     <Button onClick={() => setEditing('new')}>
                         <Plus className="size-4" />
-                        New category
+                        {t('New category')}
                     </Button>
                 }
             />
@@ -42,11 +44,11 @@ export default function CategoriesIndex({ categories, icons }: { categories: Cat
                 <Table>
                     <thead>
                         <tr>
-                            <th>Category</th>
+                            <th>{t('Category')}</th>
                             <th>Slug</th>
-                            <th>Products</th>
-                            <th>Sort</th>
-                            <th>Status</th>
+                            <th>{t('Products')}</th>
+                            <th>{t('Sort')}</th>
+                            <th>{t('Status')}</th>
                             <th className="w-24" />
                         </tr>
                     </thead>
@@ -72,12 +74,12 @@ export default function CategoriesIndex({ categories, icons }: { categories: Cat
                                 </td>
                                 <td>
                                     <div className="flex justify-end gap-1">
-                                        <IconButton label="Edit" onClick={() => setEditing(category)}>
+                                        <IconButton label={t('Edit')} onClick={() => setEditing(category)}>
                                             <Pencil className="size-4" />
                                         </IconButton>
                                         <ConfirmDelete
-                                            title={`Delete ${category.name}?`}
-                                            description="Only empty categories can be deleted."
+                                            title={t('Delete :name?', { name: category.name })}
+                                            description={t('Only empty categories can be deleted.')}
                                             onConfirm={() =>
                                                 router.delete(
                                                     route('admin.categories.destroy', { category: category.id }),
@@ -86,7 +88,7 @@ export default function CategoriesIndex({ categories, icons }: { categories: Cat
                                             }
                                         >
                                             {(open) => (
-                                                <IconButton label="Delete" onClick={open} danger>
+                                                <IconButton label={t('Delete')} onClick={open} danger>
                                                     <Trash2 className="size-4" />
                                                 </IconButton>
                                             )}
@@ -123,6 +125,7 @@ function CategoryModal({
     open: boolean;
     onClose: () => void;
 }) {
+    const t = useT();
     const form = useForm({
         name: category?.name ?? '',
         slug: category?.slug ?? '',
@@ -144,10 +147,10 @@ function CategoryModal({
     };
 
     return (
-        <Modal open={open} onClose={onClose} title={category ? 'Edit category' : 'New category'}>
+        <Modal open={open} onClose={onClose} title={category ? t('Edit category') : t('New category')}>
             <form onSubmit={submit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Name" error={form.errors.name}>
+                    <Field label={t('Name')} error={form.errors.name}>
                         <Input
                             value={form.data.name}
                             onChange={(e) => form.setData('name', e.target.value)}
@@ -158,11 +161,11 @@ function CategoryModal({
                         <Input
                             value={form.data.slug}
                             onChange={(e) => form.setData('slug', e.target.value)}
-                            placeholder="from the name"
+                            placeholder={t('from the name')}
                         />
                     </Field>
                 </div>
-                <Field label="Icon" error={form.errors.icon}>
+                <Field label={t('Icon')} error={form.errors.icon}>
                     <div className="grid grid-cols-7 gap-2">
                         {icons.map((icon) => (
                             <button
@@ -182,7 +185,7 @@ function CategoryModal({
                         ))}
                     </div>
                 </Field>
-                <Field label="Description" error={form.errors.description}>
+                <Field label={t('Description')} error={form.errors.description}>
                     <Input
                         value={form.data.description}
                         onChange={(e) => form.setData('description', e.target.value)}
@@ -190,7 +193,7 @@ function CategoryModal({
                     />
                 </Field>
                 <div className="grid items-end gap-4 sm:grid-cols-2">
-                    <Field label="Sort order" error={form.errors.sort_order}>
+                    <Field label={t('Sort order')} error={form.errors.sort_order}>
                         <Input
                             type="number"
                             min={0}
@@ -202,16 +205,16 @@ function CategoryModal({
                         <Switch
                             checked={form.data.is_active}
                             onChange={(value) => form.setData('is_active', value)}
-                            label="Active"
+                            label={t('Active')}
                         />
                     </div>
                 </div>
                 <div className="flex justify-end gap-3 pt-2">
                     <Button type="button" variant="secondary" onClick={onClose}>
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                     <Button type="submit" loading={form.processing}>
-                        Save
+                        {t('Save')}
                     </Button>
                 </div>
             </form>

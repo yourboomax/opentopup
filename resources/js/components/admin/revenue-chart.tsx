@@ -1,4 +1,5 @@
-import { rupiah } from '@/lib/utils';
+import { useT } from '@/lib/i18n';
+import { rupiah, useShared } from '@/lib/utils';
 import { useState } from 'react';
 
 interface Point {
@@ -20,22 +21,23 @@ function niceMax(value: number): number {
     return Math.ceil(value / magnitude) * magnitude;
 }
 
-function shortRupiah(value: number): string {
-    if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`;
-    if (value >= 1_000) return `${Math.round(value / 1_000)} rb`;
-
-    return String(value);
-}
-
 /**
  * One series, one hue (the brand color), so no legend. Order counts would
  * need a second scale, they live in the tooltip instead of a second axis.
  */
 export function RevenueChart({ data }: { data: Point[] }) {
     const [hover, setHover] = useState<number | null>(null);
+    const t = useT();
+    const { locale } = useShared();
+    const intlLocale = locale === 'id' ? 'id-ID' : 'en-GB';
+    // Compact notation gives "1,5 jt" / "250 rb" in Indonesian and "1.5M" / "250K" in English.
+    const shortRupiah = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+    });
     const max = niceMax(Math.max(...data.map((point) => point.revenue)));
     const ticks = [0, 0.5, 1].map((ratio) => max * ratio);
-    const label = (date: string) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const label = (date: string) => new Date(date).toLocaleDateString(intlLocale, { day: 'numeric', month: 'short' });
 
     return (
         <div className="relative">
@@ -47,7 +49,7 @@ export function RevenueChart({ data }: { data: Point[] }) {
                             className="absolute right-3 -translate-y-1/2 text-[11px] text-slate-400 tabular-nums"
                             style={{ top: HEIGHT - (tick / max) * HEIGHT }}
                         >
-                            {shortRupiah(tick)}
+                            {shortRupiah.format(tick)}
                         </span>
                     ))}
                 </div>
@@ -65,7 +67,7 @@ export function RevenueChart({ data }: { data: Point[] }) {
                                 key={point.date}
                                 className="group relative flex h-full flex-1 items-end"
                                 onMouseEnter={() => setHover(index)}
-                                aria-label={`${label(point.date)}: ${rupiah(point.revenue)}, ${point.orders} orders`}
+                                aria-label={`${label(point.date)}: ${rupiah(point.revenue)}, ${t(':count orders', { count: point.orders })}`}
                             >
                                 <div
                                     className="w-full rounded-t-[4px] bg-brand-500 transition-opacity"
@@ -84,7 +86,7 @@ export function RevenueChart({ data }: { data: Point[] }) {
                         >
                             <p className="font-semibold">{label(data[hover].date)}</p>
                             <p className="tabular-nums">{rupiah(data[hover].revenue)}</p>
-                            <p className="opacity-70">{data[hover].orders} paid orders</p>
+                            <p className="opacity-70">{t(':count paid orders', { count: data[hover].orders })}</p>
                         </div>
                     )}
                 </div>
@@ -97,7 +99,7 @@ export function RevenueChart({ data }: { data: Point[] }) {
                 ))}
             </div>
             <table className="sr-only">
-                <caption>Revenue per day</caption>
+                <caption>{t('Revenue per day')}</caption>
                 <tbody>
                     {data.map((point) => (
                         <tr key={point.date}>

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Switch } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import type { Option } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -23,17 +24,19 @@ interface BannerRow {
 
 export default function BannersIndex({ banners, themes }: { banners: BannerRow[]; themes: Option[] }) {
     const [editing, setEditing] = useState<BannerRow | 'new' | null>(null);
+    const t = useT();
+    const themeLabels = Object.fromEntries(themes.map((theme) => [theme.value, theme.label]));
 
     return (
         <>
-            <Head title="Banners" />
+            <Head title={t('Banners')} />
             <PageHeader
-                title="Banners"
-                description="Slides in the hero slider on the home page."
+                title={t('Banners')}
+                description={t('Slides in the hero slider on the home page.')}
                 actions={
                     <Button onClick={() => setEditing('new')}>
                         <Plus className="size-4" />
-                        New banner
+                        {t('New banner')}
                     </Button>
                 }
             />
@@ -54,16 +57,16 @@ export default function BannersIndex({ banners, themes }: { banners: BannerRow[]
                                 <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{banner.subtitle}</p>
                                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                                     <ActiveDot active={banner.is_active} />
-                                    <span className="capitalize">{banner.theme}</span>
+                                    <span className="capitalize">{t(themeLabels[banner.theme] ?? banner.theme)}</span>
                                     {banner.link_url && <span className="font-mono">{banner.link_url}</span>}
                                 </div>
                             </div>
                             <div className="flex flex-col gap-1">
-                                <IconButton label="Edit" onClick={() => setEditing(banner)}>
+                                <IconButton label={t('Edit')} onClick={() => setEditing(banner)}>
                                     <Pencil className="size-4" />
                                 </IconButton>
                                 <ConfirmDelete
-                                    title="Delete this banner?"
+                                    title={t('Delete this banner?')}
                                     description={banner.title}
                                     onConfirm={() =>
                                         router.delete(route('admin.banners.destroy', { banner: banner.id }), {
@@ -72,7 +75,7 @@ export default function BannersIndex({ banners, themes }: { banners: BannerRow[]
                                     }
                                 >
                                     {(open) => (
-                                        <IconButton label="Delete" onClick={open} danger>
+                                        <IconButton label={t('Delete')} onClick={open} danger>
                                             <Trash2 className="size-4" />
                                         </IconButton>
                                     )}
@@ -107,6 +110,7 @@ function BannerModal({
     open: boolean;
     onClose: () => void;
 }) {
+    const t = useT();
     const form = useForm({
         title: banner?.title ?? '',
         subtitle: banner?.subtitle ?? '',
@@ -132,25 +136,25 @@ function BannerModal({
     };
 
     return (
-        <Modal open={open} onClose={onClose} title={banner ? 'Edit banner' : 'New banner'} size="lg">
+        <Modal open={open} onClose={onClose} title={banner ? t('Edit banner') : t('New banner')} size="lg">
             <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label="Title" error={form.errors.title} className="sm:col-span-2">
+                <Field label={t('Title')} error={form.errors.title} className="sm:col-span-2">
                     <Input value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} autoFocus />
                 </Field>
-                <Field label="Subtitle" error={form.errors.subtitle} className="sm:col-span-2">
+                <Field label={t('Subtitle')} error={form.errors.subtitle} className="sm:col-span-2">
                     <Input value={form.data.subtitle} onChange={(e) => form.setData('subtitle', e.target.value)} />
                 </Field>
-                <Field label="Button label" error={form.errors.cta_label}>
+                <Field label={t('Button label')} error={form.errors.cta_label}>
                     <Input
                         value={form.data.cta_label}
                         onChange={(e) => form.setData('cta_label', e.target.value)}
-                        placeholder="Top up now"
+                        placeholder={t('Top up now')}
                     />
                 </Field>
                 <Field
-                    label="Link"
+                    label={t('Link')}
                     error={form.errors.link_url}
-                    hint="A store path like topup/valorant or a full https link."
+                    hint={t('A store path like topup/valorant or a full https link.')}
                 >
                     <Input
                         value={form.data.link_url}
@@ -158,16 +162,16 @@ function BannerModal({
                         className="font-mono"
                     />
                 </Field>
-                <Field label="Color theme" error={form.errors.theme}>
+                <Field label={t('Color theme')} error={form.errors.theme}>
                     <Select value={form.data.theme} onChange={(e) => form.setData('theme', e.target.value)}>
                         {themes.map((theme) => (
                             <option key={theme.value} value={theme.value}>
-                                {theme.label}
+                                {t(theme.label)}
                             </option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Sort order" error={form.errors.sort_order}>
+                <Field label={t('Sort order')} error={form.errors.sort_order}>
                     <Input
                         type="number"
                         min={0}
@@ -176,7 +180,7 @@ function BannerModal({
                     />
                 </Field>
                 <ImageInput
-                    label="Artwork"
+                    label={t('Artwork')}
                     currentUrl={banner?.image_url ?? null}
                     error={form.errors.image}
                     onChange={(file) => form.setData('image', file)}
@@ -186,15 +190,15 @@ function BannerModal({
                     <Switch
                         checked={form.data.is_active}
                         onChange={(value) => form.setData('is_active', value)}
-                        label="Active"
+                        label={t('Active')}
                     />
                 </div>
                 <div className="flex justify-end gap-3 sm:col-span-2">
                     <Button type="button" variant="secondary" onClick={onClose}>
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                     <Button type="submit" loading={form.processing}>
-                        Save banner
+                        {t('Save banner')}
                     </Button>
                 </div>
             </form>

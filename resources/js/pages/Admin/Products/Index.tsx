@@ -12,6 +12,7 @@ import { ProductCover } from '@/components/store/product-cover';
 import { ButtonLink } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/form';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import type { Paginated } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -38,6 +39,7 @@ interface Props {
 }
 
 export default function ProductsIndex({ products, categories, filters }: Props) {
+    const t = useT();
     const [query, setQuery] = useState(filters.q ?? '');
 
     const apply = (next: { q?: string; category?: string }) =>
@@ -54,14 +56,14 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
 
     return (
         <>
-            <Head title="Products" />
+            <Head title={t('Products')} />
             <PageHeader
-                title="Products"
-                description="Games, pulsa, e-wallets and everything else you sell."
+                title={t('Products')}
+                description={t('Games, pulsa, e-wallets and everything else you sell.')}
                 actions={
                     <ButtonLink href={route('admin.products.create')}>
                         <Plus className="size-4" />
-                        New product
+                        {t('New product')}
                     </ButtonLink>
                 }
             />
@@ -76,7 +78,7 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
                         <Input
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search by name or publisher"
+                            placeholder={t('Search by name or publisher')}
                             className="pl-10"
                         />
                     </div>
@@ -85,7 +87,7 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
                         onChange={(event) => apply({ category: event.target.value })}
                         className="sm:w-56"
                     >
-                        <option value="">All categories</option>
+                        <option value="">{t('All categories')}</option>
                         {categories.map((category) => (
                             <option key={category.id} value={category.id}>
                                 {category.name}
@@ -97,10 +99,10 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
                 <Table>
                     <thead>
                         <tr>
-                            <th>Product</th>
-                            <th>Category</th>
-                            <th>Items</th>
-                            <th>Status</th>
+                            <th>{t('Product')}</th>
+                            <th>{t('Category')}</th>
+                            <th>{t('Items')}</th>
+                            <th>{t('Status')}</th>
                             <th className="w-24" />
                         </tr>
                     </thead>
@@ -131,14 +133,16 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
                                 <td>
                                     <div className="flex justify-end gap-1">
                                         <IconButton
-                                            label="Edit"
+                                            label={t('Edit')}
                                             href={route('admin.products.edit', { product: product.id })}
                                         >
                                             <Pencil className="size-4" />
                                         </IconButton>
                                         <ConfirmDelete
-                                            title={`Delete ${product.name}?`}
-                                            description="Its items are deleted too. Past orders keep their own copy of the name and price."
+                                            title={t('Delete :name?', { name: product.name })}
+                                            description={t(
+                                                'Its items are deleted too. Past orders keep their own copy of the name and price.',
+                                            )}
                                             onConfirm={() =>
                                                 router.delete(
                                                     route('admin.products.destroy', { product: product.id }),
@@ -147,7 +151,7 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
                                             }
                                         >
                                             {(open) => (
-                                                <IconButton label="Delete" onClick={open} danger>
+                                                <IconButton label={t('Delete')} onClick={open} danger>
                                                     <Trash2 className="size-4" />
                                                 </IconButton>
                                             )}
@@ -156,7 +160,7 @@ export default function ProductsIndex({ products, categories, filters }: Props) 
                                 </td>
                             </tr>
                         ))}
-                        {products.data.length === 0 && <EmptyRow colSpan={5}>No products found.</EmptyRow>}
+                        {products.data.length === 0 && <EmptyRow colSpan={5}>{t('No products found.')}</EmptyRow>}
                     </tbody>
                 </Table>
                 <Pagination page={products} />

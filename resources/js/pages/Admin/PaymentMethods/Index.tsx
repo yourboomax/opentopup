@@ -2,6 +2,7 @@ import { ActiveDot, ConfirmDelete, IconButton, PageHeader, Panel, Table } from '
 import { PaymentGroupIcon } from '@/components/store/icons';
 import { ButtonLink } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import { rupiah } from '@/lib/utils';
 import type { PaymentGroup } from '@/types';
@@ -28,16 +29,20 @@ export default function PaymentMethodsIndex({
     methods: MethodRow[];
     gateways: Record<string, string>;
 }) {
+    const t = useT();
+
     return (
         <>
-            <Head title="Payment methods" />
+            <Head title={t('Payment methods')} />
             <PageHeader
-                title="Payment methods"
-                description="Each method uses a gateway driver. Gateway methods need credentials in .env before you switch them on."
+                title={t('Payment methods')}
+                description={t(
+                    'Each method uses a gateway driver. Gateway methods need credentials in .env before you switch them on.',
+                )}
                 actions={
                     <ButtonLink href={route('admin.payment-methods.create')}>
                         <Plus className="size-4" />
-                        New method
+                        {t('New method')}
                     </ButtonLink>
                 }
             />
@@ -46,10 +51,10 @@ export default function PaymentMethodsIndex({
                 <Table>
                     <thead>
                         <tr>
-                            <th>Method</th>
-                            <th>Gateway</th>
-                            <th>Fee</th>
-                            <th>Status</th>
+                            <th>{t('Method')}</th>
+                            <th>{t('Gateway')}</th>
+                            <th>{t('Fee')}</th>
+                            <th>{t('Status')}</th>
                             <th className="w-24" />
                         </tr>
                     </thead>
@@ -69,7 +74,7 @@ export default function PaymentMethodsIndex({
                                 </td>
                                 <td>
                                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold dark:bg-white/5">
-                                        {gateways[method.gateway] ?? method.gateway}
+                                        {t(gateways[method.gateway] ?? method.gateway)}
                                     </span>
                                     {method.gateway_code && (
                                         <span className="ml-2 font-mono text-xs text-slate-500">
@@ -83,7 +88,7 @@ export default function PaymentMethodsIndex({
                                         method.fee_percent > 0 && `${method.fee_percent}%`,
                                     ]
                                         .filter(Boolean)
-                                        .join(' + ') || 'Free'}
+                                        .join(' + ') || t('Free')}
                                 </td>
                                 <td>
                                     <ActiveDot active={method.is_active} />
@@ -91,14 +96,16 @@ export default function PaymentMethodsIndex({
                                 <td>
                                     <div className="flex justify-end gap-1">
                                         <IconButton
-                                            label="Edit"
+                                            label={t('Edit')}
                                             href={route('admin.payment-methods.edit', { payment_method: method.id })}
                                         >
                                             <Pencil className="size-4" />
                                         </IconButton>
                                         <ConfirmDelete
-                                            title={`Delete ${method.name}?`}
-                                            description="Past orders keep the method name. Switching it off is usually enough."
+                                            title={t('Delete :name?', { name: method.name })}
+                                            description={t(
+                                                'Past orders keep the method name. Switching it off is usually enough.',
+                                            )}
                                             onConfirm={() =>
                                                 router.delete(
                                                     route('admin.payment-methods.destroy', {
@@ -109,7 +116,7 @@ export default function PaymentMethodsIndex({
                                             }
                                         >
                                             {(open) => (
-                                                <IconButton label="Delete" onClick={open} danger>
+                                                <IconButton label={t('Delete')} onClick={open} danger>
                                                     <Trash2 className="size-4" />
                                                 </IconButton>
                                             )}

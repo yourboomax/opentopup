@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useT } from '@/lib/i18n';
 
 interface ModalProps {
     open: boolean;
@@ -15,6 +16,7 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, title, description, children, size = 'md', position = 'center' }: ModalProps) {
+    const t = useT();
     useEffect(() => {
         if (!open) {
             return;
@@ -64,7 +66,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
                             type="button"
                             onClick={onClose}
                             className="absolute top-4 right-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
-                            aria-label="Close"
+                            aria-label={t('Close')}
                         >
                             <X className="size-5" />
                         </button>

@@ -2,6 +2,7 @@ import { ImageInput, PageHeader, Panel } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/form';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import { Head, useForm } from '@inertiajs/react';
 import { Zap } from 'lucide-react';
@@ -22,6 +23,7 @@ interface Settings {
 }
 
 export default function SettingsPage({ settings }: { settings: Settings }) {
+    const t = useT();
     const form = useForm({
         site_name: settings.site_name,
         tagline: settings.tagline ?? '',
@@ -45,36 +47,36 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
 
     return (
         <>
-            <Head title="Settings" />
+            <Head title={t('Settings')} />
             <PageHeader
-                title="Settings"
-                description="Name, logo, colors and contact details. Changes go live right away."
+                title={t('Settings')}
+                description={t('Name, logo, colors and contact details. Changes go live right away.')}
             />
 
             <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="space-y-6">
-                    <Panel title="Brand">
+                    <Panel title={t('Brand')}>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Store name" error={form.errors.site_name}>
+                            <Field label={t('Store name')} error={form.errors.site_name}>
                                 <Input
                                     value={form.data.site_name}
                                     onChange={(e) => form.setData('site_name', e.target.value)}
                                 />
                             </Field>
-                            <Field label="Tagline" error={form.errors.tagline}>
+                            <Field label={t('Tagline')} error={form.errors.tagline}>
                                 <Input
                                     value={form.data.tagline}
                                     onChange={(e) => form.setData('tagline', e.target.value)}
                                 />
                             </Field>
                             <ColorField
-                                label="Primary color"
+                                label={t('Primary color')}
                                 value={form.data.primary_color}
                                 error={form.errors.primary_color}
                                 onChange={(value) => form.setData('primary_color', value)}
                             />
                             <ColorField
-                                label="Accent color"
+                                label={t('Accent color')}
                                 value={form.data.accent_color}
                                 error={form.errors.accent_color}
                                 onChange={(value) => form.setData('accent_color', value)}
@@ -82,32 +84,32 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                         </div>
                     </Panel>
 
-                    <Panel title="Contact">
+                    <Panel title={t('Contact')}>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field
-                                label="WhatsApp"
+                                label={t('WhatsApp')}
                                 error={form.errors.support_whatsapp}
-                                hint="International format, for example 6281234567890."
+                                hint={t('International format, for example 6281234567890.')}
                             >
                                 <Input
                                     value={form.data.support_whatsapp}
                                     onChange={(e) => form.setData('support_whatsapp', e.target.value)}
                                 />
                             </Field>
-                            <Field label="Support email" error={form.errors.support_email}>
+                            <Field label={t('Support email')} error={form.errors.support_email}>
                                 <Input
                                     type="email"
                                     value={form.data.support_email}
                                     onChange={(e) => form.setData('support_email', e.target.value)}
                                 />
                             </Field>
-                            <Field label="Instagram username" error={form.errors.instagram}>
+                            <Field label={t('Instagram username')} error={form.errors.instagram}>
                                 <Input
                                     value={form.data.instagram}
                                     onChange={(e) => form.setData('instagram', e.target.value)}
                                 />
                             </Field>
-                            <Field label="TikTok username" error={form.errors.tiktok}>
+                            <Field label={t('TikTok username')} error={form.errors.tiktok}>
                                 <Input
                                     value={form.data.tiktok}
                                     onChange={(e) => form.setData('tiktok', e.target.value)}
@@ -116,12 +118,12 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                         </div>
                     </Panel>
 
-                    <Panel title="Messages">
+                    <Panel title={t('Messages')}>
                         <div className="space-y-4">
                             <Field
-                                label="Announcement bar"
+                                label={t('Announcement bar')}
                                 error={form.errors.announcement}
-                                hint="Shown above the header on every page. Empty hides it."
+                                hint={t('Shown above the header on every page. Empty hides it.')}
                             >
                                 <Input
                                     value={form.data.announcement}
@@ -129,7 +131,7 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                                     maxLength={200}
                                 />
                             </Field>
-                            <Field label="Footer text" error={form.errors.footer_note}>
+                            <Field label={t('Footer text')} error={form.errors.footer_note}>
                                 <Textarea
                                     value={form.data.footer_note}
                                     onChange={(e) => form.setData('footer_note', e.target.value)}
@@ -141,9 +143,9 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                 </div>
 
                 <div className="space-y-6">
-                    <Panel title="Logo">
+                    <Panel title={t('Logo')}>
                         <ImageInput
-                            label="Logo image"
+                            label={t('Logo image')}
                             aspect="aspect-[3/1] w-48"
                             currentUrl={settings.logo_url}
                             error={form.errors.logo}
@@ -151,10 +153,10 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                             onRemove={() => form.setData('remove_logo', true)}
                         />
                         <p className="mt-3 text-xs text-slate-500">
-                            Without a logo the store name is shown next to a generated mark.
+                            {t('Without a logo the store name is shown next to a generated mark.')}
                         </p>
                     </Panel>
-                    <Panel title="Preview">
+                    <Panel title={t('Preview')}>
                         <div
                             className="rounded-2xl p-5 text-white"
                             style={{
@@ -172,12 +174,12 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                                 className="mt-4 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-bold"
                                 style={{ color: form.data.primary_color }}
                             >
-                                Top up
+                                {t('Top up')}
                             </span>
                         </div>
                     </Panel>
                     <Button type="submit" size="lg" className="w-full" loading={form.processing}>
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 </div>
             </form>

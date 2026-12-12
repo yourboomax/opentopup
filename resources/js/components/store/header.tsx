@@ -94,7 +94,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     );
 }
 
-function LocaleSwitch() {
+export function LocaleSwitch({ className }: { className?: string }) {
+    const t = useT();
     const { locale, locales } = useShared();
     const next = locales[(locales.indexOf(locale) + 1) % locales.length];
 
@@ -106,8 +107,11 @@ function LocaleSwitch() {
         <button
             type="button"
             onClick={() => router.post(route('locale'), { locale: next }, { preserveScroll: true })}
-            className="grid h-10 min-w-10 place-items-center rounded-xl px-2 text-xs font-bold tracking-wider text-slate-600 uppercase transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
-            aria-label={`Language: ${locale}`}
+            className={cn(
+                'grid h-10 min-w-10 place-items-center rounded-xl px-2 text-xs font-bold tracking-wider text-slate-600 uppercase transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10',
+                className,
+            )}
+            aria-label={t('Language: :locale', { locale: locale.toUpperCase() })}
             title={next.toUpperCase()}
         >
             {locale}

@@ -2,8 +2,9 @@ import { RevenueChart } from '@/components/admin/revenue-chart';
 import { PageHeader, Panel, Table } from '@/components/admin/ui';
 import { StatusBadge } from '@/components/store/status-badge';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
-import { cn, formatDateTime, rupiah } from '@/lib/utils';
+import { cn, formatDateTime, rupiah, useShared } from '@/lib/utils';
 import type { OrderStatus } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -45,37 +46,42 @@ const statusLabels: Record<OrderStatus, string> = {
 };
 
 export default function Dashboard({ stats, chart, topProducts, recentOrders }: Props) {
+    const t = useT();
+    const { locale } = useShared();
     const topRevenue = Math.max(1, ...topProducts.map((product) => Number(product.revenue)));
 
     return (
         <>
-            <Head title="Dashboard" />
-            <PageHeader title="Dashboard" description="How the store is doing today and over the last 30 days." />
+            <Head title={t('Dashboard')} />
+            <PageHeader
+                title={t('Dashboard')}
+                description={t('How the store is doing today and over the last 30 days.')}
+            />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Stat
                     icon={<Wallet className="size-5" />}
-                    label="Revenue today"
+                    label={t('Revenue today')}
                     value={rupiah(stats.revenue_today)}
-                    footer={`${rupiah(stats.revenue_30)} in 30 days`}
+                    footer={t(':amount in 30 days', { amount: rupiah(stats.revenue_30) })}
                     trend={stats.revenue_trend}
                 />
                 <Stat
                     icon={<ShoppingBag className="size-5" />}
-                    label="Orders today"
+                    label={t('Orders today')}
                     value={String(stats.orders_today)}
-                    footer="All statuses"
+                    footer={t('All statuses')}
                 />
                 <Stat
                     icon={<Clock3 className="size-5" />}
-                    label="Waiting for payment"
+                    label={t('Waiting for payment')}
                     value={String(stats.awaiting_payment)}
                     footer={
                         <Link
                             href={route('admin.orders.index', { status: 'pending' })}
                             className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
                         >
-                            View orders
+                            {t('View orders')}
                         </Link>
                     }
                 />
@@ -87,23 +93,23 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                             <CircleCheck className="size-5" />
                         )
                     }
-                    label="Needs attention"
+                    label={t('Needs attention')}
                     value={String(stats.needs_attention)}
                     tone={stats.needs_attention > 0 ? 'warn' : 'ok'}
                     footer={
                         stats.success_rate === null
-                            ? 'No deliveries yet'
-                            : `${stats.success_rate}% delivered successfully`
+                            ? t('No deliveries yet')
+                            : t(':rate% delivered successfully', { rate: stats.success_rate })
                     }
                 />
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-3">
-                <Panel title="Revenue, last 14 days" className="xl:col-span-2">
+                <Panel title={t('Revenue, last 14 days')} className="xl:col-span-2">
                     <RevenueChart data={chart} />
                 </Panel>
 
-                <Panel title="Top products, 30 days">
+                <Panel title={t('Top products, 30 days')}>
                     <ul className="space-y-4">
                         {topProducts.map((product) => (
                             <li key={product.product_name}>
@@ -123,18 +129,20 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                                         />
                                     </div>
                                     <span className="w-16 text-right text-xs text-slate-400">
-                                        {product.orders} orders
+                                        {t(':count orders', { count: product.orders })}
                                     </span>
                                 </div>
                             </li>
                         ))}
-                        {topProducts.length === 0 && <li className="text-sm text-slate-500">No paid orders yet.</li>}
+                        {topProducts.length === 0 && (
+                            <li className="text-sm text-slate-500">{t('No paid orders yet.')}</li>
+                        )}
                     </ul>
                 </Panel>
             </div>
 
             <Panel
-                title="Latest orders"
+                title={t('Latest orders')}
                 className="mt-6"
                 padded={false}
                 actions={
@@ -142,18 +150,18 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                         href={route('admin.orders.index')}
                         className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
                     >
-                        All orders
+                        {t('All orders')}
                     </Link>
                 }
             >
                 <Table>
                     <thead>
                         <tr>
-                            <th>Invoice</th>
-                            <th>Product</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                            <th>Created</th>
+                            <th>{t('Invoice')}</th>
+                            <th>{t('Product')}</th>
+                            <th>{t('Total')}</th>
+                            <th>{t('Status')}</th>
+                            <th>{t('Created')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -173,9 +181,9 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                                 </td>
                                 <td className="font-semibold tabular-nums">{rupiah(order.total)}</td>
                                 <td>
-                                    <StatusBadge status={order.status} label={statusLabels[order.status]} />
+                                    <StatusBadge status={order.status} label={t(statusLabels[order.status])} />
                                 </td>
-                                <td className="text-slate-500">{formatDateTime(order.created_at, 'en')}</td>
+                                <td className="text-slate-500">{formatDateTime(order.created_at, locale)}</td>
                             </tr>
                         ))}
                     </tbody>

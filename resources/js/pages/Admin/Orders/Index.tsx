@@ -2,8 +2,9 @@ import { EmptyRow, PageHeader, Pagination, Panel, Table } from '@/components/adm
 import { StatusBadge } from '@/components/store/status-badge';
 import { Input, Select } from '@/components/ui/form';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
-import { formatDateTime, rupiah } from '@/lib/utils';
+import { formatDateTime, rupiah, useShared } from '@/lib/utils';
 import type { Option, OrderStatus, Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
@@ -28,6 +29,8 @@ interface Props {
 }
 
 export default function OrdersIndex({ orders, filters, statuses }: Props) {
+    const t = useT();
+    const { locale } = useShared();
     const [query, setQuery] = useState(filters.q ?? '');
     const labels = Object.fromEntries(statuses.map((status) => [status.value, status.label]));
     const first = useRef(true);
@@ -54,8 +57,11 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
 
     return (
         <>
-            <Head title="Orders" />
-            <PageHeader title="Orders" description="Confirm manual payments, follow deliveries and handle refunds." />
+            <Head title={t('Orders')} />
+            <PageHeader
+                title={t('Orders')}
+                description={t('Confirm manual payments, follow deliveries and handle refunds.')}
+            />
 
             <Panel padded={false}>
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row dark:border-white/5">
@@ -64,7 +70,7 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                         <Input
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Invoice, phone, email or product"
+                            placeholder={t('Invoice, phone, email or product')}
                             className="pl-10"
                         />
                     </div>
@@ -73,7 +79,7 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                         onChange={(event) => apply({ status: event.target.value })}
                         className="sm:w-56"
                     >
-                        <option value="">All statuses</option>
+                        <option value="">{t('All statuses')}</option>
                         {statuses.map((status) => (
                             <option key={status.value} value={status.value}>
                                 {status.label}
@@ -85,13 +91,13 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                 <Table>
                     <thead>
                         <tr>
-                            <th>Invoice</th>
-                            <th>Product</th>
-                            <th>Buyer</th>
-                            <th>Payment</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                            <th>Created</th>
+                            <th>{t('Invoice')}</th>
+                            <th>{t('Product')}</th>
+                            <th>{t('Buyer')}</th>
+                            <th>{t('Payment')}</th>
+                            <th>{t('Total')}</th>
+                            <th>{t('Status')}</th>
+                            <th>{t('Created')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -116,11 +122,13 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                                     <StatusBadge status={order.status} label={labels[order.status] ?? order.status} />
                                 </td>
                                 <td className="whitespace-nowrap text-slate-500">
-                                    {formatDateTime(order.created_at, 'en')}
+                                    {formatDateTime(order.created_at, locale)}
                                 </td>
                             </tr>
                         ))}
-                        {orders.data.length === 0 && <EmptyRow colSpan={7}>No orders match these filters.</EmptyRow>}
+                        {orders.data.length === 0 && (
+                            <EmptyRow colSpan={7}>{t('No orders match these filters.')}</EmptyRow>
+                        )}
                     </tbody>
                 </Table>
                 <Pagination page={orders} />

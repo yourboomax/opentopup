@@ -2,6 +2,7 @@ import { ImageInput, PageHeader, Panel } from '@/components/admin/ui';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Field, Input, Select, Switch, Textarea } from '@/components/ui/form';
 import AdminLayout from '@/layouts/admin-layout';
+import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import { feeFor, rupiah } from '@/lib/utils';
 import type { Option } from '@/types';
@@ -37,6 +38,7 @@ export default function PaymentMethodForm({
     groups: Option[];
     gateways: Option[];
 }) {
+    const t = useT();
     const form = useForm({
         name: method?.name ?? '',
         code: method?.code ?? '',
@@ -71,22 +73,22 @@ export default function PaymentMethodForm({
 
     return (
         <>
-            <Head title={method ? method.name : 'New payment method'} />
+            <Head title={method ? method.name : t('New payment method')} />
             <PageHeader
-                title={method ? method.name : 'New payment method'}
+                title={method ? method.name : t('New payment method')}
                 actions={
                     <ButtonLink href={route('admin.payment-methods.index')} variant="secondary">
                         <ArrowLeft className="size-4" />
-                        Payment methods
+                        {t('Payment methods')}
                     </ButtonLink>
                 }
             />
 
             <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="space-y-6">
-                    <Panel title="Method">
+                    <Panel title={t('Method')}>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Name" error={form.errors.name}>
+                            <Field label={t('Name')} error={form.errors.name}>
                                 <Input
                                     value={form.data.name}
                                     onChange={(e) => form.setData('name', e.target.value)}
@@ -94,9 +96,9 @@ export default function PaymentMethodForm({
                                 />
                             </Field>
                             <Field
-                                label="Code"
+                                label={t('Code')}
                                 error={form.errors.code}
-                                hint="Unique, leave empty to build it from the name."
+                                hint={t('Unique, leave empty to build it from the name.')}
                             >
                                 <Input
                                     value={form.data.code}
@@ -104,7 +106,7 @@ export default function PaymentMethodForm({
                                     className="font-mono"
                                 />
                             </Field>
-                            <Field label="Group" error={form.errors.group}>
+                            <Field label={t('Group')} error={form.errors.group}>
                                 <Select value={form.data.group} onChange={(e) => form.setData('group', e.target.value)}>
                                     {groups.map((group) => (
                                         <option key={group.value} value={group.value}>
@@ -113,23 +115,23 @@ export default function PaymentMethodForm({
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Gateway" error={form.errors.gateway}>
+                            <Field label={t('Gateway')} error={form.errors.gateway}>
                                 <Select
                                     value={form.data.gateway}
                                     onChange={(e) => form.setData('gateway', e.target.value)}
                                 >
                                     {gateways.map((gateway) => (
                                         <option key={gateway.value} value={gateway.value}>
-                                            {gateway.label}
+                                            {t(gateway.label)}
                                         </option>
                                     ))}
                                 </Select>
                             </Field>
                             {!manual && (
                                 <Field
-                                    label="Gateway channel code"
+                                    label={t('Gateway channel code')}
                                     error={form.errors.gateway_code}
-                                    hint="For example BRIVA on Tripay, bca_va on Midtrans, BC on Duitku."
+                                    hint={t('For example BRIVA on Tripay, bca_va on Midtrans, BC on Duitku.')}
                                     className="sm:col-span-2"
                                 >
                                     <Input
@@ -143,14 +145,16 @@ export default function PaymentMethodForm({
                     </Panel>
 
                     {manual && (
-                        <Panel title="Where buyers send money">
+                        <Panel title={t('Where buyers send money')}>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field
-                                    label={form.data.group === 'qris' ? 'Static QRIS payload' : 'Account number'}
+                                    label={form.data.group === 'qris' ? t('Static QRIS payload') : t('Account number')}
                                     error={form.errors.account_number}
                                     hint={
                                         form.data.group === 'qris'
-                                            ? 'The text inside your QRIS, starts with 000201. Empty shows a demo code.'
+                                            ? t(
+                                                  'The text inside your QRIS, starts with 000201. Empty shows a demo code.',
+                                              )
                                             : undefined
                                     }
                                 >
@@ -160,16 +164,16 @@ export default function PaymentMethodForm({
                                         className="font-mono"
                                     />
                                 </Field>
-                                <Field label="Account holder" error={form.errors.account_name}>
+                                <Field label={t('Account holder')} error={form.errors.account_name}>
                                     <Input
                                         value={form.data.account_name}
                                         onChange={(e) => form.setData('account_name', e.target.value)}
                                     />
                                 </Field>
                                 <Field
-                                    label="Payment steps"
+                                    label={t('Payment steps')}
                                     error={form.errors.instructions}
-                                    hint="One step per line. Empty uses sensible defaults."
+                                    hint={t('One step per line. Empty uses sensible defaults.')}
                                     className="sm:col-span-2"
                                 >
                                     <Textarea
@@ -181,9 +185,9 @@ export default function PaymentMethodForm({
                         </Panel>
                     )}
 
-                    <Panel title="Fees and limits">
+                    <Panel title={t('Fees and limits')}>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Flat fee (Rp)" error={form.errors.fee_flat}>
+                            <Field label={t('Flat fee (Rp)')} error={form.errors.fee_flat}>
                                 <Input
                                     type="number"
                                     min={0}
@@ -191,7 +195,7 @@ export default function PaymentMethodForm({
                                     onChange={(e) => form.setData('fee_flat', Number(e.target.value))}
                                 />
                             </Field>
-                            <Field label="Percentage fee (%)" error={form.errors.fee_percent}>
+                            <Field label={t('Percentage fee (%)')} error={form.errors.fee_percent}>
                                 <Input
                                     type="number"
                                     min={0}
@@ -201,7 +205,7 @@ export default function PaymentMethodForm({
                                     onChange={(e) => form.setData('fee_percent', Number(e.target.value))}
                                 />
                             </Field>
-                            <Field label="Minimum amount (Rp)" error={form.errors.min_amount}>
+                            <Field label={t('Minimum amount (Rp)')} error={form.errors.min_amount}>
                                 <Input
                                     type="number"
                                     min={0}
@@ -210,9 +214,9 @@ export default function PaymentMethodForm({
                                 />
                             </Field>
                             <Field
-                                label="Maximum amount (Rp)"
+                                label={t('Maximum amount (Rp)')}
                                 error={form.errors.max_amount}
-                                hint="Empty means no limit."
+                                hint={t('Empty means no limit.')}
                             >
                                 <Input
                                     type="number"
@@ -225,23 +229,23 @@ export default function PaymentMethodForm({
                             </Field>
                         </div>
                         <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300">
-                            Example: an order of Rp 100.000 pays{' '}
-                            {rupiah(
-                                100000 +
-                                    feeFor(
-                                        { fee_flat: form.data.fee_flat, fee_percent: form.data.fee_percent },
-                                        100000,
-                                    ),
-                            )}
-                            .
+                            {t('Example: an order of Rp 100.000 pays :total.', {
+                                total: rupiah(
+                                    100000 +
+                                        feeFor(
+                                            { fee_flat: form.data.fee_flat, fee_percent: form.data.fee_percent },
+                                            100000,
+                                        ),
+                                ),
+                            })}
                         </p>
                     </Panel>
                 </div>
 
                 <div className="space-y-6">
-                    <Panel title="Appearance">
+                    <Panel title={t('Appearance')}>
                         <ImageInput
-                            label="Logo"
+                            label={t('Logo')}
                             aspect="aspect-[3/2] w-32"
                             currentUrl={method?.logo_url ?? null}
                             error={form.errors.logo}
@@ -249,15 +253,15 @@ export default function PaymentMethodForm({
                             onRemove={() => form.setData('remove_logo', true)}
                         />
                     </Panel>
-                    <Panel title="Visibility">
+                    <Panel title={t('Visibility')}>
                         <div className="space-y-4">
                             <Switch
                                 checked={form.data.is_active}
                                 onChange={(value) => form.setData('is_active', value)}
-                                label="Active"
-                                description="Shown on the checkout page."
+                                label={t('Active')}
+                                description={t('Shown on the checkout page.')}
                             />
-                            <Field label="Sort order" error={form.errors.sort_order}>
+                            <Field label={t('Sort order')} error={form.errors.sort_order}>
                                 <Input
                                     type="number"
                                     min={0}
@@ -268,7 +272,7 @@ export default function PaymentMethodForm({
                         </div>
                     </Panel>
                     <Button type="submit" size="lg" className="w-full" loading={form.processing}>
-                        {method ? 'Save method' : 'Create method'}
+                        {method ? t('Save method') : t('Create method')}
                     </Button>
                 </div>
             </form>

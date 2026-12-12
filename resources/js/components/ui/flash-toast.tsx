@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n';
 import { useShared } from '@/lib/utils';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
@@ -10,10 +11,13 @@ interface Toast {
 }
 
 /**
- * Shows session flash messages (->with('success', ...)) as toasts.
+ * Shows session flash messages (->with('success', ...)) as toasts. Admin
+ * controllers flash plain English, so messages go through t() here; ones
+ * already passed through __() on the server have no key and show as is.
  */
 export function FlashToast() {
     const { flash } = useShared();
+    const t = useT();
     const [toasts, setToasts] = useState<Toast[]>([]);
 
     useEffect(() => {
@@ -55,10 +59,10 @@ export function FlashToast() {
                         ) : (
                             <CircleAlert className="size-5 shrink-0 text-rose-500" />
                         )}
-                        <p className="flex-1 text-sm font-medium">{toast.message}</p>
+                        <p className="flex-1 text-sm font-medium">{t(toast.message)}</p>
                         <button
                             type="button"
-                            aria-label="Dismiss"
+                            aria-label={t('Dismiss')}
                             onClick={() => setToasts((current) => current.filter((item) => item.id !== toast.id))}
                             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                         >

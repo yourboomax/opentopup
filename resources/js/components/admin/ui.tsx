@@ -1,6 +1,7 @@
 import { ButtonLink } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 import { Link } from '@inertiajs/react';
@@ -79,6 +80,8 @@ export function EmptyRow({ colSpan, children }: { colSpan: number; children: Rea
 }
 
 export function Pagination<T>({ page }: { page: Paginated<T> }) {
+    const t = useT();
+
     if (page.last_page <= 1) {
         return null;
     }
@@ -86,7 +89,7 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
     return (
         <div className="flex items-center justify-between gap-4 border-t border-slate-100 px-5 py-3 text-sm dark:border-white/5">
             <span className="text-slate-500">
-                {page.from} to {page.to} of {page.total}
+                {t(':first to :last of :total', { first: page.from ?? 0, last: page.to ?? 0, total: page.total })}
             </span>
             <div className="flex gap-1">
                 {page.links.map((link, index) =>
@@ -112,6 +115,8 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
 }
 
 export function ActiveDot({ active }: { active: boolean }) {
+    const t = useT();
+
     return (
         <span
             className={cn(
@@ -122,7 +127,7 @@ export function ActiveDot({ active }: { active: boolean }) {
             <span
                 className={cn('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600')}
             />
-            {active ? 'Active' : 'Hidden'}
+            {active ? t('Active') : t('Hidden')}
         </span>
     );
 }
@@ -155,6 +160,7 @@ export function ImageInput({
     aspect?: string;
 }) {
     const [preview, setPreview] = useState<string | null>(currentUrl);
+    const t = useT();
 
     useEffect(() => setPreview(currentUrl), [currentUrl]);
 
@@ -185,7 +191,7 @@ export function ImageInput({
                     />
                 </label>
                 <div className="space-y-2 text-xs text-slate-500">
-                    <p>PNG, JPG or WebP.</p>
+                    <p>{t('PNG, JPG or WebP.')}</p>
                     {preview && onRemove && (
                         <button
                             type="button"
@@ -197,7 +203,7 @@ export function ImageInput({
                             className="inline-flex items-center gap-1 font-semibold text-rose-600 hover:underline"
                         >
                             <Trash2 className="size-3.5" />
-                            Remove
+                            {t('Remove')}
                         </button>
                     )}
                 </div>
@@ -219,6 +225,7 @@ export function ConfirmDelete({
     children: (open: () => void) => ReactNode;
 }) {
     const [open, setOpen] = useState(false);
+    const t = useT();
 
     return (
         <>
@@ -226,7 +233,7 @@ export function ConfirmDelete({
             <Modal open={open} onClose={() => setOpen(false)} title={title} description={description} size="sm">
                 <div className="grid grid-cols-2 gap-3">
                     <Button variant="secondary" onClick={() => setOpen(false)}>
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                     <Button
                         variant="danger"
@@ -235,7 +242,7 @@ export function ConfirmDelete({
                             onConfirm();
                         }}
                     >
-                        Delete
+                        {t('Delete')}
                     </Button>
                 </div>
             </Modal>

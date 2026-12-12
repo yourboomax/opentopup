@@ -10,7 +10,12 @@ class OrderStateException extends RuntimeException
 {
     public static function transition(Order $order, OrderStatus $to): self
     {
-        return new self("Order {$order->invoice} cannot move from {$order->status->value} to {$to->value}.");
+        // Shown to admins on the order screen, so it follows their language.
+        return new self(__('Order :invoice cannot move from :from to :to.', [
+            'invoice' => $order->invoice,
+            'from' => $order->status->label(),
+            'to' => $to->label(),
+        ]));
     }
 
     public static function amount(Order $order, int $received): self
