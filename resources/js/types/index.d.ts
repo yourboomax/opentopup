@@ -31,14 +31,21 @@ export interface SharedProps {
     locale: string;
     locales: string[];
     translations: Record<string, string>;
-    demo: boolean;
+    demoLogin: { email: string; password: string } | null;
     showcase: Showcase | null;
     errors: Record<string, string>;
     [key: string]: unknown;
 }
 
 export type OrderStatus =
-    'pending' | 'paid' | 'processing' | 'completed' | 'failed' | 'expired' | 'cancelled' | 'refunded';
+    | 'pending'
+    | 'paid'
+    | 'processing'
+    | 'completed'
+    | 'failed'
+    | 'expired'
+    | 'cancelled'
+    | 'refunded';
 
 export type PaymentGroup = 'qris' | 'ewallet' | 'virtual_account' | 'bank_transfer' | 'retail';
 

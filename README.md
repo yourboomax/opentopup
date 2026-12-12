@@ -146,7 +146,7 @@ The project root ships with an `.htaccess` that refuses everything outside `publ
 | Email       | `admin@example.com` |
 | Password    | `password`          |
 
-Create a real admin with `php artisan store:admin` and change or delete the demo account before going live.
+This login only exists on a local install. With `APP_ENV=production` the seeder never uses `password`: it takes `STORE_ADMIN_EMAIL` and `STORE_ADMIN_PASSWORD` from `.env`, or creates a random password and prints it once. `php artisan store:admin` creates another admin or resets a password at any time.
 
 ### Try the full flow
 
@@ -172,18 +172,19 @@ With a development or production key from your own Omnisaku account, set `FULFIL
 
 Everything lives in `.env`. The most important keys:
 
-| Key                                      | What it does                                                                           |
-| ---------------------------------------- | -------------------------------------------------------------------------------------- |
-| `APP_NAME`                               | Store name on first install. After that, use Admin > Settings                          |
-| `STORE_DEMO_MODE`                        | Shows the Simulate payment button. **Must be `false` in production**                   |
-| `STORE_ORDER_EXPIRY_MINUTES`             | How long a buyer has to pay                                                            |
-| `STORE_INVOICE_PREFIX`                   | Invoice numbers look like `OT-261213-K7QX9P2M`                                         |
-| `QUEUE_CONNECTION`                       | `sync` delivers inside the payment request. Use `database` plus a worker in production |
-| `FULFILLMENT_PROVIDER`                   | `demo`, `omnisaku` or `digiflazz`                                                      |
-| `ACCOUNT_CHECKER`                        | `demo`, `omnisaku` or `none`                                                           |
-| `TRIPAY_*`, `MIDTRANS_*`, `DUITKU_*`     | Gateway credentials. Leave empty until you have a merchant account                     |
-| `OMNISAKU_*`, `DIGIFLAZZ_*`              | Supplier credentials                                                                   |
-| `STORE_SHOWCASE`, `STORE_REPOSITORY_URL` | Public demo extras: a clone this repo section and the catalog partner                  |
+| Key                                         | What it does                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `APP_NAME`                                  | Store name on first install. After that, use Admin > Settings                              |
+| `STORE_DEMO_MODE`                           | Shows the Simulate payment button. **Must be `false` in production**                       |
+| `STORE_ADMIN_EMAIL`, `STORE_ADMIN_PASSWORD` | First admin created by `db:seed`. Empty password: `password` locally, random in production |
+| `STORE_ORDER_EXPIRY_MINUTES`                | How long a buyer has to pay                                                                |
+| `STORE_INVOICE_PREFIX`                      | Invoice numbers look like `OT-261213-K7QX9P2M`                                             |
+| `QUEUE_CONNECTION`                          | `sync` delivers inside the payment request. Use `database` plus a worker in production     |
+| `FULFILLMENT_PROVIDER`                      | `demo`, `omnisaku` or `digiflazz`                                                          |
+| `ACCOUNT_CHECKER`                           | `demo`, `omnisaku` or `none`                                                               |
+| `TRIPAY_*`, `MIDTRANS_*`, `DUITKU_*`        | Gateway credentials. Leave empty until you have a merchant account                         |
+| `OMNISAKU_*`, `DIGIFLAZZ_*`                 | Supplier credentials                                                                       |
+| `STORE_SHOWCASE`, `STORE_REPOSITORY_URL`    | Public demo extras: a clone this repo section and the catalog partner                      |
 
 Brand defaults (name, colors, contact) live in one place, `config/store.php`, and are editable from the admin panel.
 
@@ -310,7 +311,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `STORE_DEMO_MODE=false`, `STORE_SHOWCASE=false`
 - [ ] HTTPS everywhere, `APP_URL` set to the https address
-- [ ] Real admin via `php artisan store:admin`, demo admin removed
+- [ ] Admin with your own email and a strong password (`STORE_ADMIN_*` before seeding, or `php artisan store:admin`), no account left on `password`
 - [ ] `QUEUE_CONNECTION=database` and `php artisan queue:work` kept running (Supervisor or a process manager)
 - [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (expires unpaid orders)
 - [ ] Gateway and supplier credentials in `.env`, webhook URLs registered on their dashboards
@@ -322,7 +323,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-104 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
+108 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
 
 ```bash
 npm run types        # TypeScript
@@ -383,7 +384,7 @@ composer run setup
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000. Login admin di `/admin` dengan `admin@example.com` dan kata sandi `password`.
+Buka http://127.0.0.1:8000. Login admin di `/admin` dengan `admin@example.com` dan kata sandi `password`. Login ini hanya berlaku di lokal. Kalau `APP_ENV=production`, seeder memakai `STORE_ADMIN_EMAIL` dan `STORE_ADMIN_PASSWORD` dari `.env`, atau membuat kata sandi acak yang ditampilkan sekali.
 
 ### Cara pakai XAMPP
 
@@ -400,6 +401,6 @@ Isi `OMNISAKU_API_KEY` di `.env` dengan key Development dari [dokumentasi Omnisa
 
 ### Sebelum live
 
-Matikan `STORE_DEMO_MODE` dan `APP_DEBUG`, pakai HTTPS, buat admin baru dengan `php artisan store:admin`, jalankan queue worker dan cron `schedule:run`, lalu isi kredensial payment gateway dan supplier.
+Matikan `STORE_DEMO_MODE` dan `APP_DEBUG`, pakai HTTPS, pastikan tidak ada akun admin yang masih memakai kata sandi `password` (isi `STORE_ADMIN_*` sebelum seeding, atau pakai `php artisan store:admin`), jalankan queue worker dan cron `schedule:run`, lalu isi kredensial payment gateway dan supplier.
 
 Kontribusi sangat diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk panduannya.

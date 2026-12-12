@@ -3,17 +3,20 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\InitialAdmin;
 use App\Support\StoreSettings;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run(): void
+    public function run(InitialAdmin $initialAdmin): void
     {
+        $password = $initialAdmin->password();
+
         $admin = User::query()->forceCreate([
             'name' => 'Store Admin',
-            'email' => 'admin@example.com',
-            'password' => 'password',
+            'email' => $initialAdmin->email(),
+            'password' => $password,
             'is_admin' => true,
         ]);
 
@@ -29,6 +32,10 @@ class DatabaseSeeder extends Seeder
             'instagram' => 'opentopup',
         ]);
 
-        $this->command?->warn("Admin login: {$admin->email} / password. Change it before going live.");
+        $this->command?->warn(match (true) {
+            $initialAdmin->configured() => "Admin login: {$admin->email} with the password from STORE_ADMIN_PASSWORD.",
+            $password === InitialAdmin::LOCAL_PASSWORD => "Admin login: {$admin->email} / password. Change it before going live.",
+            default => "Admin login: {$admin->email} / {$password}. Save it now, it is not shown again.",
+        });
     }
 }
