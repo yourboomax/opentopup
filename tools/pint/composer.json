@@ -1,0 +1,10 @@
+{
+    "name": "opentopup/tools-pint",
+    "description": "Pint lives here so the app itself can keep supporting PHP 8.2 (XAMPP) while Pint needs PHP 8.3+.",
+    "require": {
+        "laravel/pint": "^1.32.2"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
