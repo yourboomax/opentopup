@@ -197,8 +197,8 @@ function Perk({ icon, title, text }: { icon: ReactNode; title: string; text: str
                 {icon}
             </span>
             <span className="min-w-0">
-                <span className="block truncate text-sm font-bold">{title}</span>
-                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{text}</span>
+                <span className="block text-sm leading-tight font-bold">{title}</span>
+                <span className="mt-0.5 line-clamp-2 block text-xs text-slate-500 dark:text-slate-400">{text}</span>
             </span>
         </div>
     );
