@@ -326,9 +326,12 @@ php artisan test
 108 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
 
 ```bash
+composer run check   # everything CI runs, in CI order. Also runs before every git push.
 npm run types        # TypeScript
 composer lint:check  # Pint (needs PHP 8.3+, lives in tools/pint)
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md#before-you-push) for the pre-push hook.
 
 ## Roadmap
 
