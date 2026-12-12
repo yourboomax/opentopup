@@ -6,6 +6,7 @@
 Games, pulsa, data packages, e-wallets and PLN tokens with checkout, live invoices,
 an admin panel, pluggable payment gateways and H2H suppliers.
 
+[![CI](https://github.com/yourboomax/opentopup/actions/workflows/ci.yml/badge.svg)](https://github.com/yourboomax/opentopup/actions/workflows/ci.yml)
 ![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Inertia 3](https://img.shields.io/badge/Inertia-3-9553E9)
