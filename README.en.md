@@ -14,7 +14,9 @@ an admin panel, pluggable payment gateways and H2H suppliers.
 ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
-[Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Extending](#extending) · [Security](#security) · [Bahasa Indonesia](#bahasa-indonesia)
+[Bahasa Indonesia](README.md) · **English**
+
+[Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Extending](#extending) · [Security](#security)
 
 ![Home page](docs/screenshots/home.png)
 
@@ -46,6 +48,10 @@ Most top up store scripts are closed, hard to audit and tied to one supplier. Op
 | -------------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
 | ![Mobile](docs/screenshots/mobile.png) | ![Orders](docs/screenshots/admin-orders.png) | ![Product editor](docs/screenshots/admin-product.png) |
 
+| Flash sale                                     | Promo code at checkout                    | FAQ                              |
+| ---------------------------------------------- | ----------------------------------------- | -------------------------------- |
+| ![Flash sale](docs/screenshots/flash-sale.png) | ![Promo code](docs/screenshots/promo.png) | ![FAQ](docs/screenshots/faq.png) |
+
 ![Showcase section](docs/screenshots/showcase.png)
 
 </details>
@@ -65,14 +71,20 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 - Order confirmation dialog, then a live invoice that refreshes itself every few seconds
 - QR codes for QRIS, bank and virtual account details with copy buttons, countdown timer
 - Order lookup by invoice number, with phone numbers and emails partly masked
-- Dark mode, fully responsive, Bahasa Indonesia and English, Framer Motion animations
+- Flash sales per item with a countdown and stock bar, plus promo codes at checkout (percent or fixed, quotas, per number limits)
+- WhatsApp updates to the buyer: waiting for payment, paid, delivered with the serial number, failed and refunded
+- FAQ, terms, privacy and refund pages that payment gateways ask for, filled in with your store details
+- Open Graph previews for WhatsApp and social links, `sitemap.xml` and `robots.txt`
+- Dark mode, fully responsive, Bahasa Indonesia first with English, Framer Motion animations
 
 **Admin panel**
 
 - Dashboard with revenue chart, order health and top products
 - Orders: search, filter, confirm manual payments, refunds, resend to the supplier, webhook log
-- Products with their items (nominal), categories, payment methods and hero banners
+- Products with their items (nominal) and flash sales, categories, payment methods, hero banners and promo codes
+- Pages: edit the FAQ and legal pages in Markdown, or keep the bundled text
 - Settings: store name, logo, brand colors, contact details and announcement bar, live without a deploy
+- In Bahasa Indonesia by default, with an ID/EN switch
 
 **Integrations**
 
@@ -81,6 +93,7 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 | Payment gateways  | Manual transfer and QRIS (works out of the box), Tripay, Midtrans, Duitku               |
 | Fulfillment (H2H) | Demo (instant success), Omnisaku, Digiflazz                                             |
 | Check ID          | Demo, Omnisaku                                                                          |
+| WhatsApp          | Log (writes messages to the log), Fonnte                                                |
 | Catalog import    | `php artisan omnisaku:sync` imports games, PPOB and premium apps with images and prices |
 
 ## Quick start
@@ -172,19 +185,21 @@ With a development or production key from your own Omnisaku account, set `FULFIL
 
 Everything lives in `.env`. The most important keys:
 
-| Key                                         | What it does                                                                               |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `APP_NAME`                                  | Store name on first install. After that, use Admin > Settings                              |
-| `STORE_DEMO_MODE`                           | Shows the Simulate payment button. **Must be `false` in production**                       |
-| `STORE_ADMIN_EMAIL`, `STORE_ADMIN_PASSWORD` | First admin created by `db:seed`. Empty password: `password` locally, random in production |
-| `STORE_ORDER_EXPIRY_MINUTES`                | How long a buyer has to pay                                                                |
-| `STORE_INVOICE_PREFIX`                      | Invoice numbers look like `OT-261213-K7QX9P2M`                                             |
-| `QUEUE_CONNECTION`                          | `sync` delivers inside the payment request. Use `database` plus a worker in production     |
-| `FULFILLMENT_PROVIDER`                      | `demo`, `omnisaku` or `digiflazz`                                                          |
-| `ACCOUNT_CHECKER`                           | `demo`, `omnisaku` or `none`                                                               |
-| `TRIPAY_*`, `MIDTRANS_*`, `DUITKU_*`        | Gateway credentials. Leave empty until you have a merchant account                         |
-| `OMNISAKU_*`, `DIGIFLAZZ_*`                 | Supplier credentials                                                                       |
-| `STORE_SHOWCASE`, `STORE_REPOSITORY_URL`    | Public demo extras: a clone this repo section and the catalog partner                      |
+| Key                                         | What it does                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `APP_NAME`                                  | Store name on first install. After that, use Admin > Settings                                    |
+| `STORE_DEMO_MODE`                           | Shows the Simulate payment button. **Must be `false` in production**                             |
+| `STORE_ADMIN_EMAIL`, `STORE_ADMIN_PASSWORD` | First admin created by `db:seed`. Empty password: `password` locally, random in production       |
+| `STORE_ORDER_EXPIRY_MINUTES`                | How long a buyer has to pay                                                                      |
+| `STORE_INVOICE_PREFIX`                      | Invoice numbers look like `OT-261213-K7QX9P2M`                                                   |
+| `QUEUE_CONNECTION`                          | `sync` delivers inside the payment request. Use `database` plus a worker in production           |
+| `FULFILLMENT_PROVIDER`                      | `demo`, `omnisaku` or `digiflazz`                                                                |
+| `ACCOUNT_CHECKER`                           | `demo`, `omnisaku` or `none`                                                                     |
+| `TRIPAY_*`, `MIDTRANS_*`, `DUITKU_*`        | Gateway credentials. Leave empty until you have a merchant account                               |
+| `OMNISAKU_*`, `DIGIFLAZZ_*`                 | Supplier credentials                                                                             |
+| `CATALOG_SYNC_SCHEDULE`                     | `daily` (default), `hourly` or `off`: refreshes Omnisaku prices of products already in the store |
+| `WHATSAPP_DRIVER`, `FONNTE_TOKEN`           | `log` (default), `fonnte` or `none`. Test with `php artisan whatsapp:test 08...`                 |
+| `STORE_SHOWCASE`, `STORE_REPOSITORY_URL`    | Public demo extras: a clone this repo section and the catalog partner                            |
 
 Brand defaults (name, colors, contact) live in one place, `config/store.php`, and are editable from the admin panel.
 
@@ -217,7 +232,9 @@ app/
 ├── Integrations/     API clients (Omnisaku)
 ├── Jobs/             FulfillOrder, never retried automatically so nothing is bought twice
 ├── Models/           Eloquent models, queries live in named scopes
-└── Payments/         Gateway drivers behind the PaymentGateway contract
+├── Observers/        OrderObserver: every status change sends WhatsApp and moves promo and flash sale counts
+├── Payments/         Gateway drivers behind the PaymentGateway contract
+└── WhatsApp/         WhatsApp drivers behind the WhatsAppSender contract, OrderMessage texts
 resources/js/
 ├── pages/Store       Home, Product, Invoice, Lookup
 ├── pages/Admin       Dashboard, Orders, Products, Categories, PaymentMethods, Banners, Settings
@@ -228,6 +245,8 @@ resources/js/
 A few decisions worth knowing:
 
 - **Prices are never trusted from the browser.** The checkout only sends IDs. `CreateOrder` reads the price and computes the fee in integer basis points.
+- **One place prices an order.** `QuoteOrder` applies the flash sale, then the promo code, then the fee. The product page preview, checkout validation and `CreateOrder` all use it. If the total went up after the buyer confirmed (a flash sale sold out, prices synced), the order is refused instead of charging more.
+- **Unpaid orders hold their promo use and flash sale unit** under a row lock, and give them back when they expire or are cancelled, so a quota is never oversold.
 - **Orders keep their own copy** of product, item and payment method names, so editing or deleting catalog rows never breaks history.
 - **Status changes go through one table** in `OrderStatus::transitions()`. A replayed webhook cannot turn a refunded order back into a completed one.
 - **One delivery per order.** `FulfillOrder` claims the order under a row lock before calling the supplier, and suppliers receive the invoice number as reference.
@@ -286,6 +305,10 @@ Implement `App\Fulfillment\Contracts\FulfillmentProvider` with `purchase()`, `ch
 
 Implement `App\AccountCheck\Contracts\AccountChecker::check()` and return `AccountCheckResult::found($nickname)` or `notFound()`. Register it with `app(AccountCheckManager::class)->extend('name', ...)` and set `ACCOUNT_CHECKER=name`.
 
+### Adding a WhatsApp gateway
+
+Implement `App\WhatsApp\Contracts\WhatsAppSender::send()` and throw `WhatsAppException` when the gateway refuses the message. Register it with `app(WhatsAppManager::class)->extend('name', ...)` and set `WHATSAPP_DRIVER=name`. `FonnteSender` is a good starting point. Which statuses send a message is set in `config/whatsapp.php`.
+
 ### Adding a new kind of buyer input
 
 Add a case to `App\Enums\AccountFieldSet` with its fields, validation rules and how it maps to the supplier's customer number. The product page form, checkout validation and Check ID pick it up automatically.
@@ -297,7 +320,8 @@ Written with a pentester looking over the shoulder:
 - **Webhooks** are verified with each gateway's signature scheme on the raw body and `hash_equals`. Unconfigured secrets reject everything. The order must belong to the gateway that sent the webhook and the paid amount must cover the total.
 - **Prices and fees** are recomputed on the server. The browser only sends IDs.
 - **Validation** lives in Form Requests. Account fields use strict regexes, unknown keys are rejected, models use explicit `$fillable` and `is_admin` is never fillable.
-- **Rate limits** on checkout, invoice lookup, Check ID, search, webhooks and admin login.
+- **Rate limits** on checkout, invoice lookup, Check ID, promo codes, search, webhooks and admin login.
+- **Pages** written by admins are Markdown with raw HTML stripped and `javascript:` links refused.
 - **Unguessable invoices** (8 random characters from a 32 letter alphabet) and masked contact details on public pages.
 - **Content Security Policy** with per request nonces, plus `nosniff`, frame and referrer headers.
 - **Uploads** accept JPG, PNG and WebP only (no SVG) and are stored under random names.
@@ -313,7 +337,9 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 - [ ] HTTPS everywhere, `APP_URL` set to the https address
 - [ ] Admin with your own email and a strong password (`STORE_ADMIN_*` before seeding, or `php artisan store:admin`), no account left on `password`
 - [ ] `QUEUE_CONNECTION=database` and `php artisan queue:work` kept running (Supervisor or a process manager)
-- [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (expires unpaid orders)
+- [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (expires unpaid orders, refreshes supplier prices)
+- [ ] `WHATSAPP_DRIVER=fonnte` with `FONNTE_TOKEN`, checked with `php artisan whatsapp:test 08...`
+- [ ] FAQ, terms, privacy and refund pages read through and adjusted in Admin > Pages
 - [ ] Gateway and supplier credentials in `.env`, webhook URLs registered on their dashboards
 - [ ] `php artisan config:cache route:cache view:cache`
 
@@ -323,7 +349,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-108 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
+162 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, WhatsApp messages, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
 
 ```bash
 composer run check   # everything CI runs, in CI order. Also runs before every git push.
@@ -337,11 +363,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#before-you-push) for the pre-push hook.
 
 - [ ] Customer accounts with order history and saved IDs
 - [ ] Balance top up and reseller pricing tiers
-- [ ] Promo codes and flash sale pricing
+- [x] Promo codes and flash sale pricing
 - [ ] Unique transfer codes for manual bank payments
 - [ ] More gateways (Xendit, iPaymu) and suppliers (VIP Reseller, Apigames)
-- [ ] WhatsApp and email notifications
-- [ ] Admin translations and role based staff accounts
+- [x] WhatsApp notifications
+- [ ] Email notifications
+- [x] Admin in Bahasa Indonesia and English
+- [ ] Role based staff accounts
 - [ ] Docker setup and one click deploy guides
 
 Ideas and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -360,50 +388,3 @@ Bug reports, features and translations are welcome. Read [CONTRIBUTING.md](CONTR
 ## License
 
 [MIT](LICENSE). Use it, rebrand it, sell with it.
-
----
-
-## Bahasa Indonesia
-
-**OpenTopup** adalah toko top up open source untuk game, pulsa, paket data, e-wallet dan token PLN. Dibangun dengan Laravel 12, Inertia, React dan Tailwind 4, siap jalan di XAMPP maupun VPS.
-
-### Fitur utama
-
-- Halaman produk empat langkah: data akun, nominal, pembayaran dan kontak
-- Cek ID untuk menampilkan nickname sebelum bayar
-- Invoice yang memperbarui status sendiri, lengkap dengan QRIS, nomor rekening atau VA
-- Cek pesanan dengan nomor invoice, data kontak disamarkan
-- Panel admin: dasbor, pesanan, produk dan nominal, kategori, metode pembayaran, banner dan pengaturan toko
-- Payment gateway: transfer manual dan QRIS (langsung jalan), Tripay, Midtrans, Duitku
-- Supplier H2H: demo, Omnisaku dan Digiflazz, plus impor katalog Omnisaku dengan satu perintah
-- Mode gelap, responsif, Bahasa Indonesia dan Inggris
-
-### Cara cepat dengan `php artisan serve`
-
-```bash
-git clone https://github.com/yourboomax/opentopup.git
-cd opentopup
-composer run setup
-php artisan serve
-```
-
-Buka http://127.0.0.1:8000. Login admin di `/admin` dengan `admin@example.com` dan kata sandi `password`. Login ini hanya berlaku di lokal. Kalau `APP_ENV=production`, seeder memakai `STORE_ADMIN_EMAIL` dan `STORE_ADMIN_PASSWORD` dari `.env`, atau membuat kata sandi acak yang ditampilkan sekali.
-
-### Cara pakai XAMPP
-
-1. Taruh folder proyek di `htdocs`, lalu nyalakan Apache dan MySQL.
-2. Buat database kosong bernama `opentopup` di phpMyAdmin.
-3. Jalankan `composer install`, salin `.env.example` menjadi `.env`, lalu `php artisan key:generate`.
-4. Di `.env`, isi `APP_URL=http://localhost/opentopup/public` dan ganti `DB_CONNECTION=mysql` beserta data database.
-5. Jalankan `php artisan migrate --seed`, `php artisan storage:link`, `npm install` dan `npm run build`.
-6. Buka http://localhost/opentopup/public.
-
-### Katalog asli dari Omnisaku
-
-Isi `OMNISAKU_API_KEY` di `.env` dengan key Development dari [dokumentasi Omnisaku](https://omnisaku.com/dokumentasi-api), lalu jalankan `php artisan omnisaku:sync --replace`. Sekitar 200 produk dan 2.700 nominal langsung masuk lengkap dengan gambar dan harga plus markup. Dengan key dari akun Omnisaku sendiri, set `FULFILLMENT_PROVIDER=omnisaku` supaya pesanan yang sudah dibayar diteruskan otomatis.
-
-### Sebelum live
-
-Matikan `STORE_DEMO_MODE` dan `APP_DEBUG`, pakai HTTPS, pastikan tidak ada akun admin yang masih memakai kata sandi `password` (isi `STORE_ADMIN_*` sebelum seeding, atau pakai `php artisan store:admin`), jalankan queue worker dan cron `schedule:run`, lalu isi kredensial payment gateway dan supplier.
-
-Kontribusi sangat diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk panduannya.

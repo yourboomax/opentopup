@@ -53,7 +53,7 @@ If `core.hooksPath` already points somewhere else, for example a global hooks fo
 
 ## Adding a payment gateway or supplier
 
-Follow the "Extending" section of the README. Every new driver needs tests in the style of `tests/Feature/Payments/GatewayContractTest.php` or `tests/Feature/Fulfillment/ProviderContractTest.php`: a valid signature is accepted, a forged one is rejected, and a missing secret rejects everything. Fake HTTP with `Http::fake()`, never call a real API from tests.
+Follow the "Extending" section of the [README](README.en.md#extending). Every new driver needs tests in the style of `tests/Feature/Payments/GatewayContractTest.php` or `tests/Feature/Fulfillment/ProviderContractTest.php`: a valid signature is accepted, a forged one is rejected, and a missing secret rejects everything. Fake HTTP with `Http::fake()`, never call a real API from tests.
 
 ## Commits and pull requests
 
