@@ -11,15 +11,34 @@ composer run setup
 composer run dev   # artisan serve, queue, logs and Vite together
 ```
 
-## Before you open a pull request
+## Before you push
 
 ```bash
-php artisan test      # all tests must pass
-npm run types         # TypeScript must compile
-npm run build         # the production build must succeed
-composer lint         # Pint, needs PHP 8.3+ (the app itself supports 8.2)
-npm run format        # Prettier with the Tailwind class sorter
+composer run check
 ```
+
+This runs the same checks as CI, in the same order, and stops at the first failure:
+
+1. `composer lint:check` checks PHP style with Pint. It needs PHP 8.3+, the app itself supports 8.2.
+2. `npm run format:check` checks every file Prettier understands, Tailwind class order included.
+3. `npm run types` compiles the TypeScript.
+4. `npm run build` builds the production assets.
+5. `composer test` runs the Pest suite on SQLite.
+
+It takes about 15 seconds. Fix style problems with `composer lint` and `npm run format`. Both use the exact versions pinned in the repository (`tools/pint/composer.lock` and `package.json`), which are the ones CI uses. If your editor or an agent formats files for you, point it at `node_modules/.bin/prettier` and `tools/pint/vendor/bin/pint` rather than a global install. Another version can format the same file differently and fail CI.
+
+Use the Node version in `.nvmrc` like CI does (`nvm use` or `fnm use` picks it up). CI also runs the tests on PHP 8.2 to 8.5 and on MySQL, while the local check runs them once on your PHP and SQLite. If you touch syntax or functions newer than PHP 8.2, run `composer test` on PHP 8.2 too.
+
+### The pre-push hook
+
+`composer install`, and so `composer run setup`, points git at the `.githooks` folder. Its `pre-push` hook runs `composer run check` and stops the push when a check fails, so a mistake costs a few seconds locally instead of a failed CI run and an email to the maintainer.
+
+The hook also stops a push in two cases where the result would not match what CI sees:
+
+- The working tree has uncommitted or untracked files. Commit or stash them, or list personal files in `.git/info/exclude`.
+- The pushed branch is not the one checked out. Check it out and push from there.
+
+If `core.hooksPath` already points somewhere else, for example a global hooks folder, `composer install` leaves it alone and tells you. Turn the hook on by hand with `git config core.hooksPath .githooks`. Skip it for a single push with `git push --no-verify`.
 
 ## Conventions
 
