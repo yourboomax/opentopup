@@ -304,7 +304,9 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                         <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                             {item ? item.name : t('No item selected')}
                         </p>
-                        <p className="text-lg font-extrabold text-brand-600 dark:text-brand-400">{rupiah(total)}</p>
+                        <p className="font-display text-lg font-extrabold text-brand-600 dark:text-brand-400">
+                            {rupiah(total)}
+                        </p>
                     </div>
                     <Button onClick={review} loading={form.processing} size="lg">
                         <ShoppingCart className="size-4" />
@@ -331,7 +333,9 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                 </div>
                 <div className="mt-4 flex items-center justify-between px-1">
                     <span className="text-sm text-slate-500 dark:text-slate-400">{t('Total to pay')}</span>
-                    <span className="text-2xl font-extrabold text-brand-600 dark:text-brand-400">{rupiah(total)}</span>
+                    <span className="font-display text-2xl font-extrabold text-brand-600 dark:text-brand-400">
+                        {rupiah(total)}
+                    </span>
                 </div>
                 <div className="mt-6 grid grid-cols-2 gap-3">
                     <Button variant="secondary" onClick={() => setConfirming(false)}>
@@ -434,7 +438,7 @@ function Step({
             className="scroll-mt-24 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6 dark:bg-white/[0.03] dark:ring-white/10"
         >
             <h2 className="mb-5 flex items-center gap-3 text-base font-bold sm:text-lg">
-                <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-extrabold text-white shadow-md shadow-brand-500/30">
+                <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-extrabold text-white shadow-md shadow-brand-500/30">
                     {number}
                 </span>
                 {title}
@@ -610,7 +614,7 @@ function ItemOption({
                         {rupiah(denomination.original_price!)}
                     </span>
                 )}
-                <span className="block text-sm font-bold text-brand-600 dark:text-brand-400">
+                <span className="block font-display text-[15px] font-bold text-brand-600 dark:text-brand-400">
                     {rupiah(denomination.price)}
                 </span>
             </span>
@@ -738,7 +742,7 @@ function PaymentPicker({
                                                         </span>
                                                     </span>
                                                     {available && (
-                                                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                                                        <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
                                                             {rupiah(amount + feeFor(method, amount))}
                                                         </span>
                                                     )}
@@ -814,7 +818,7 @@ function Summary({
                     key={total}
                     initial={{ scale: 1.15 }}
                     animate={{ scale: 1 }}
-                    className="text-2xl font-extrabold text-brand-600 dark:text-brand-400"
+                    className="font-display text-2xl font-extrabold text-brand-600 dark:text-brand-400"
                 >
                     {rupiah(total)}
                 </motion.span>

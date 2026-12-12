@@ -43,14 +43,14 @@ export function ProductCover({
             <div className="relative flex flex-col items-center gap-3 px-3 text-center text-white">
                 <span
                     className={cn(
-                        'grid place-items-center rounded-2xl bg-white/15 font-black tracking-tight ring-1 ring-white/30 backdrop-blur-sm',
+                        'grid place-items-center rounded-2xl bg-white/15 font-display font-black tracking-tight ring-1 ring-white/30 backdrop-blur-sm',
                         compact ? 'size-9 text-xs' : 'size-16 text-xl',
                     )}
                 >
                     {initials(product.name)}
                 </span>
                 {!compact && (
-                    <span className="text-[13px] leading-tight font-extrabold tracking-wide uppercase drop-shadow">
+                    <span className="font-display text-[13px] leading-tight font-extrabold tracking-wide uppercase drop-shadow">
                         {product.name}
                     </span>
                 )}

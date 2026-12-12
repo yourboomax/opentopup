@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
                 </span>
             </motion.div>
             <div className="mt-2.5 px-0.5">
-                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{product.name}</p>
+                <p className="truncate font-display text-sm font-bold text-slate-900 dark:text-white">{product.name}</p>
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">{product.publisher}</p>
             </div>
         </Link>
@@ -52,7 +52,7 @@ export function ProductTile({ product, rank }: { product: Product; rank?: number
                         #{rank}
                     </span>
                 )}
-                <p className="truncate font-semibold text-slate-900 dark:text-white">{product.name}</p>
+                <p className="truncate font-display font-bold text-slate-900 dark:text-white">{product.name}</p>
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">{product.publisher}</p>
             </div>
             <ChevronRight className="size-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-500 dark:text-slate-600" />

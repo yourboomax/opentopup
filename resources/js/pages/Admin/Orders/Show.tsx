@@ -315,7 +315,7 @@ function Amount({ label, value, strong }: { label: string; value: number; strong
             <dd
                 className={cn(
                     'mt-0.5 tabular-nums',
-                    strong ? 'text-lg font-extrabold text-brand-600 dark:text-brand-400' : 'font-semibold',
+                    strong ? 'font-display text-lg font-extrabold text-brand-600 dark:text-brand-400' : 'font-semibold',
                 )}
             >
                 {rupiah(value)}
