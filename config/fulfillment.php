@@ -60,6 +60,10 @@ return [
 
     'sync' => [
         'types' => ['game', 'ppob', 'digital'],
+        // "hourly", "daily" or "off". With an Omnisaku key the scheduler runs
+        // "omnisaku:sync --existing", so prices follow the supplier without
+        // adding products on its own. Needs the schedule:run cron entry.
+        'schedule' => env('CATALOG_SYNC_SCHEDULE', 'daily'),
         'markup_percent' => (float) env('CATALOG_MARKUP_PERCENT', 5),
         'round_to' => (int) env('CATALOG_ROUND_TO', 100),
         'popular' => [

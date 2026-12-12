@@ -3,6 +3,7 @@
 use App\Enums\AccountFieldSet;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Http;
 
 function omnisakuVariant(array $overrides = []): array
@@ -112,3 +113,38 @@ it('fails clearly without an API key', function () {
 
     $this->artisan('omnisaku:sync')->assertFailed()->expectsOutputToContain('OMNISAKU_API_KEY');
 });
+
+it('only refreshes products already in the store with --existing', function () {
+    fakeOmnisakuCatalog([omnisakuVariant(), omnisakuVariant(['variant_id' => 7001, 'product_id' => 900, 'product' => 'Free Fire', 'name' => '70 Diamonds', 'price' => 9000])]);
+    $this->artisan('omnisaku:sync')->assertSuccessful();
+    Product::query()->where('source_id', '900')->sole()->delete();
+
+    fakeOmnisakuCatalog([omnisakuVariant(['price' => 25000]), omnisakuVariant(['variant_id' => 7001, 'product_id' => 900, 'product' => 'Free Fire', 'name' => '70 Diamonds', 'price' => 9000])]);
+    $this->artisan('omnisaku:sync --existing')->assertSuccessful();
+
+    expect(Product::query()->where('source_id', '900')->exists())->toBeFalse()
+        ->and(Product::query()->where('source_id', '809')->sole()->denominations()->sole()->cost_price)->toBe(25000);
+});
+
+it('refuses --replace together with --existing', function () {
+    $this->artisan('omnisaku:sync --replace --existing')->assertFailed();
+});
+
+it('schedules the price refresh only when an Omnisaku key is set', function (?string $key, bool $scheduled) {
+    config(['fulfillment.providers.omnisaku.api_key' => $key, 'fulfillment.sync.schedule' => 'hourly']);
+
+    // routes/console.php ran when the app booted, before this config existed.
+    require base_path('routes/console.php');
+
+    $events = collect(app(Schedule::class)->events())
+        ->filter(fn ($event) => str_contains((string) $event->command, 'omnisaku:sync --existing'));
+
+    expect($events->isNotEmpty())->toBe($scheduled);
+
+    if ($scheduled) {
+        expect($events->first()->expression)->toBe('0 * * * *');
+    }
+})->with([
+    'with a key' => ['osk_test_catalog', true],
+    'without a key' => [null, false],
+]);

@@ -55,9 +55,10 @@ class SyncOmnisakuCatalog
      * @param  list<string>  $types  game, ppob and/or digital
      * @param  bool  $replace  remove products that did not come from Omnisaku (the demo seed catalog)
      * @param  Closure(string): void|null  $progress
+     * @param  bool  $existingOnly  refresh products already in the store but never add new ones, for the scheduled run
      * @return array{products: int, created: int, items: int, skipped: int, removed: int}
      */
-    public function handle(array $types, bool $replace = false, ?Closure $progress = null): array
+    public function handle(array $types, bool $replace = false, ?Closure $progress = null, bool $existingOnly = false): array
     {
         if (! $this->client->configured()) {
             throw new RuntimeException('Set OMNISAKU_API_KEY in .env first.');
@@ -73,7 +74,7 @@ class SyncOmnisakuCatalog
             $rows = $this->fetch($type, $progress);
 
             foreach ($rows->groupBy('product_id') as $variants) {
-                $result = $this->importProduct($variants);
+                $result = $this->importProduct($variants, $existingOnly);
 
                 if ($result === null) {
                     $report['skipped']++;
@@ -120,7 +121,7 @@ class SyncOmnisakuCatalog
      * @param  Collection<int, array<string, mixed>>  $variants
      * @return array{created: bool, items: int}|null
      */
-    private function importProduct(Collection $variants): ?array
+    private function importProduct(Collection $variants, bool $existingOnly): ?array
     {
         $first = $variants->first();
         $fields = $this->fieldSet($first);
@@ -129,11 +130,16 @@ class SyncOmnisakuCatalog
             return null;
         }
 
-        return DB::transaction(function () use ($variants, $first, $fields) {
+        return DB::transaction(function () use ($variants, $first, $fields, $existingOnly) {
             $product = Product::query()
                 ->where('source', self::SOURCE)
                 ->where('source_id', (string) $first['product_id'])
                 ->first();
+
+            // A product an admin deleted must not come back on its own.
+            if ($product === null && $existingOnly) {
+                return null;
+            }
 
             $available = $variants->contains(fn (array $variant) => ($variant['available'] ?? false) === true);
             $created = $product === null;
