@@ -19,6 +19,14 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_LOCALE" value="en"/>
+        <env name="LOG_CHANNEL" value="null"/>
+        <env name="STORE_DEMO_MODE" value="false"/>
+        <env name="STORE_SHOWCASE" value="false"/>
+        <env name="FULFILLMENT_PROVIDER" value="demo"/>
+        <env name="ACCOUNT_CHECKER" value="demo"/>
+        <env name="OMNISAKU_API_KEY" value=""/>
+        <env name="OMNISAKU_WEBHOOK_SECRET" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

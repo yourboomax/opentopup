@@ -35,7 +35,8 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        $limits = config('store.rate_limits');
+        // Limits are read per request, so a config change applies at once.
+        $limit = fn (string $name) => Limit::perMinute((int) config("store.rate_limits.{$name}"));
 
         // Form endpoints answer with a validation style error so the buyer
         // sees a friendly message instead of a bare 429 page.
@@ -43,18 +44,12 @@ class AppServiceProvider extends ServiceProvider
             $field => __('Too many attempts. Please wait a minute and try again.'),
         ]);
 
-        RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute($limits['checkout'])
-            ->by('checkout|'.$request->ip())
-            ->response($friendly('checkout')));
-
-        RateLimiter::for('lookup', fn (Request $request) => Limit::perMinute($limits['lookup'])
-            ->by('lookup|'.$request->ip())
-            ->response($friendly('invoice')));
-
-        RateLimiter::for('account-check', fn (Request $request) => Limit::perMinute($limits['account_check'])->by('account-check|'.$request->ip()));
-        RateLimiter::for('invoice', fn (Request $request) => Limit::perMinute($limits['invoice'])->by('invoice|'.$request->ip()));
-        RateLimiter::for('search', fn (Request $request) => Limit::perMinute($limits['search'])->by('search|'.$request->ip()));
-        RateLimiter::for('webhook', fn (Request $request) => Limit::perMinute($limits['webhook'])->by('webhook|'.$request->ip()));
+        RateLimiter::for('checkout', fn (Request $request) => $limit('checkout')->by('checkout|'.$request->ip())->response($friendly('checkout')));
+        RateLimiter::for('lookup', fn (Request $request) => $limit('lookup')->by('lookup|'.$request->ip())->response($friendly('invoice')));
+        RateLimiter::for('account-check', fn (Request $request) => $limit('account_check')->by('account-check|'.$request->ip()));
+        RateLimiter::for('invoice', fn (Request $request) => $limit('invoice')->by('invoice|'.$request->ip()));
+        RateLimiter::for('search', fn (Request $request) => $limit('search')->by('search|'.$request->ip()));
+        RateLimiter::for('webhook', fn (Request $request) => $limit('webhook')->by('webhook|'.$request->ip()));
 
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(5)->by('login|'.mb_strtolower((string) $request->input('email')).'|'.$request->ip())->response($friendly('email')),

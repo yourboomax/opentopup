@@ -8,6 +8,7 @@ use App\Fulfillment\Contracts\FulfillmentProvider;
 use App\Fulfillment\FulfillmentResult;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -25,7 +26,10 @@ class DemoProvider implements FulfillmentProvider
     {
         $suffix = (string) ($this->config['fail_suffix'] ?? '');
 
-        if ($suffix !== '' && Str::endsWith($order->customerNumber(), $suffix)) {
+        // The main ID (user ID, phone, meter) decides, like the demo checker.
+        $mainId = (string) Arr::first($order->account_data ?? []);
+
+        if ($suffix !== '' && Str::endsWith($mainId, $suffix)) {
             return FulfillmentResult::failed(__('The demo provider rejects accounts ending with :suffix.', ['suffix' => $suffix]));
         }
 

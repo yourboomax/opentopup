@@ -15,7 +15,7 @@ class HomeController extends Controller
     {
         return Inertia::render('Store/Home', [
             'banners' => Banner::query()->active()->ordered()->get(['id', 'title', 'subtitle', 'cta_label', 'link_url', 'image', 'theme']),
-            'categories' => Category::query()->active()->ordered()->get(['id', 'name', 'slug', 'icon']),
+            'categories' => Category::query()->active()->withSaleableProducts()->ordered()->get(['id', 'name', 'slug', 'icon']),
             'products' => Product::query()->active()->catalogOrdered()->forCards()->get(),
         ]);
     }
