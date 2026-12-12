@@ -16,7 +16,7 @@ class BannerSeeder extends Seeder
                 'subtitle' => 'Mulai Rp1.588. Bayar pakai QRIS, e-wallet atau transfer bank.',
                 'cta_label' => 'Top up sekarang',
                 'link_url' => 'topup/mobile-legends-indonesia',
-                'image' => 'images/demo/products/mobile-legends-turkiye.webp',
+                'image' => 'images/demo/covers/mobile-legends-indonesia.webp',
                 'theme' => BannerTheme::Brand,
             ],
             [
@@ -24,7 +24,7 @@ class BannerSeeder extends Seeder
                 'subtitle' => 'Cukup masukkan Riot ID, VP langsung dikirim setelah pembayaran.',
                 'cta_label' => 'Beli VP',
                 'link_url' => 'topup/valorant',
-                'image' => 'images/demo/products/valorant.webp',
+                'image' => 'images/demo/covers/valorant.webp',
                 'theme' => BannerTheme::Night,
             ],
             [
@@ -32,7 +32,7 @@ class BannerSeeder extends Seeder
                 'subtitle' => 'Telkomsel, Indosat, XL, Axis, Smartfren dan by.U. Proses otomatis 24 jam.',
                 'cta_label' => 'Isi pulsa',
                 'link_url' => 'topup/pulsa-telkomsel',
-                'image' => 'images/demo/products/pulsa-telkomsel.webp',
+                'image' => 'images/demo/covers/pulsa-telkomsel.webp',
                 'theme' => BannerTheme::Sunset,
             ],
             [
