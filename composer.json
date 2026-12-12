@@ -42,6 +42,11 @@
             "Tests\\": "tests/"
         }
     },
+    "scripts-descriptions": {
+        "check": "Run every CI check in CI order (Pint, Prettier, TypeScript, build, tests). The pre-push hook runs this.",
+        "lint": "Fix PHP code style with Pint.",
+        "lint:check": "Check PHP code style with Pint without changing files."
+    },
     "scripts": {
         "setup": [
             "composer install",
@@ -60,6 +65,17 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "@lint:check",
+            "npm run format:check",
+            "npm run types",
+            "npm run build",
+            "@test"
+        ],
+        "post-install-cmd": [
+            "@php tools/install-git-hooks.php"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
