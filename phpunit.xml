@@ -25,6 +25,7 @@
         <env name="STORE_SHOWCASE" value="false"/>
         <env name="FULFILLMENT_PROVIDER" value="demo"/>
         <env name="ACCOUNT_CHECKER" value="demo"/>
+        <env name="WHATSAPP_DRIVER" value="none"/>
         <env name="OMNISAKU_API_KEY" value=""/>
         <env name="OMNISAKU_WEBHOOK_SECRET" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

@@ -100,6 +100,8 @@ return [
         'checkout' => (int) env('STORE_RATE_LIMIT_CHECKOUT', 6),
         'lookup' => (int) env('STORE_RATE_LIMIT_LOOKUP', 10),
         'account_check' => (int) env('STORE_RATE_LIMIT_ACCOUNT_CHECK', 15),
+        // Low on purpose, guessing promo codes should be slow.
+        'promo' => (int) env('STORE_RATE_LIMIT_PROMO', 10),
         'invoice' => (int) env('STORE_RATE_LIMIT_INVOICE', 60),
         'search' => (int) env('STORE_RATE_LIMIT_SEARCH', 60),
         'webhook' => (int) env('STORE_RATE_LIMIT_WEBHOOK', 120),

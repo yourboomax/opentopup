@@ -19,7 +19,14 @@ class DenominationController extends Controller
 
     public function update(DenominationRequest $request, Denomination $denomination): RedirectResponse
     {
-        $denomination->update($request->validated());
+        $denomination->fill($request->validated());
+
+        // A new flash sale window starts counting sold units from zero.
+        if ($denomination->isDirty('flash_starts_at')) {
+            $denomination->flash_sold = 0;
+        }
+
+        $denomination->save();
 
         return back()->with('success', 'Item saved.');
     }

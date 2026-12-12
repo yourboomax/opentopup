@@ -1,3 +1,4 @@
+import { FlashSaleShelf, type FlashSaleItem } from '@/components/store/flash-sale';
 import { HeroSlider } from '@/components/store/hero-slider';
 import { CategoryIcon } from '@/components/store/icons';
 import { ProductCard, ProductTile } from '@/components/store/product-card';
@@ -32,9 +33,10 @@ interface Props {
     banners: Banner[];
     categories: Category[];
     products: Product[];
+    flashSale: FlashSaleItem[];
 }
 
-export default function Home({ banners, categories, products }: Props) {
+export default function Home({ banners, categories, products, flashSale }: Props) {
     const t = useT();
     const { store } = useShared();
     const [category, setCategory] = useState<number | null>(null);
@@ -79,6 +81,8 @@ export default function Home({ banners, categories, products }: Props) {
                     text={t('Support whenever you need it')}
                 />
             </section>
+
+            <FlashSaleShelf items={flashSale} />
 
             {popular.length > 0 && (
                 <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">

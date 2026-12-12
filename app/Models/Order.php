@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Observers\OrderObserver;
+use App\Support\PhoneNumber;
 use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy(OrderObserver::class)]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -26,13 +30,17 @@ class Order extends Model
         'product_id',
         'denomination_id',
         'payment_method_id',
+        'promo_code_id',
         'product_name',
         'denomination_name',
         'payment_method_name',
+        'promo_code',
         'account_data',
         'contact_phone',
         'contact_email',
         'price',
+        'discount',
+        'flash_sale',
         'fee',
         'total',
         'status',
@@ -56,6 +64,8 @@ class Order extends Model
             'account_data' => 'array',
             'payment_data' => 'array',
             'price' => 'integer',
+            'discount' => 'integer',
+            'flash_sale' => 'boolean',
             'fee' => 'integer',
             'total' => 'integer',
             'expires_at' => 'datetime',
@@ -91,6 +101,14 @@ class Order extends Model
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class);
+    }
+
+    /**
+     * @return BelongsTo<PromoCode, $this>
+     */
+    public function promoCode(): BelongsTo
+    {
+        return $this->belongsTo(PromoCode::class);
     }
 
     /**
@@ -136,6 +154,17 @@ class Order extends Model
             'message' => $message,
             'actor' => $actor,
         ]);
+    }
+
+    /**
+     * Orders placed with this WhatsApp number in any form checkout accepts.
+     */
+    #[Scope]
+    protected function fromPhone(Builder $query, string $phone): void
+    {
+        $local = substr(PhoneNumber::normalize($phone), 2);
+
+        $query->whereIn('contact_phone', ['0'.$local, '62'.$local, '+62'.$local]);
     }
 
     #[Scope]

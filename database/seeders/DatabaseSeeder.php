@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             CatalogSeeder::class,
+            PromoSeeder::class,
             PaymentMethodSeeder::class,
             BannerSeeder::class,
             DemoOrderSeeder::class,

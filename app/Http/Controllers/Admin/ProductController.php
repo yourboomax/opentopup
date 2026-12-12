@@ -57,11 +57,13 @@ class ProductController extends Controller
     public function edit(Product $product): Response
     {
         $product->load(['denominations' => fn ($denominations) => $denominations->ordered()]);
-        $product->denominations->each->makeVisible('cost_price');
 
         return Inertia::render('Admin/Products/Form', [
             ...$this->formOptions(),
-            'product' => $product,
+            'product' => [
+                ...$product->toArray(),
+                'denominations' => $product->denominations->map->forAdmin(),
+            ],
         ]);
     }
 

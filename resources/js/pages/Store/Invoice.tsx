@@ -167,7 +167,16 @@ export default function Invoice({ order, canSimulate }: Props) {
                                 <Row label={t('Payment')} value={order.payment_method} />
                             </dl>
                             <dl className="mt-4 space-y-2.5 border-t border-dashed border-slate-200 pt-4 text-sm dark:border-white/10">
-                                <Row label={t('Price')} value={rupiah(order.price)} />
+                                <Row
+                                    label={order.flash_sale ? t('Flash sale price') : t('Price')}
+                                    value={rupiah(order.price)}
+                                />
+                                {order.discount > 0 && (
+                                    <Row
+                                        label={t('Discount (:code)', { code: order.promo_code ?? '' })}
+                                        value={`-${rupiah(order.discount)}`}
+                                    />
+                                )}
                                 <Row label={t('Fee')} value={rupiah(order.fee)} />
                                 <div className="flex items-end justify-between pt-1">
                                     <dt className="text-slate-500 dark:text-slate-400">{t('Total')}</dt>

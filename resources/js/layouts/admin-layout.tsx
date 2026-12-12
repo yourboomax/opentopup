@@ -1,6 +1,7 @@
-import { ThemeToggle } from '@/components/store/header';
+import { LocaleSwitch, ThemeToggle } from '@/components/store/header';
 import { Logo } from '@/components/store/logo';
 import { FlashToast } from '@/components/ui/flash-toast';
+import { useT } from '@/lib/i18n';
 import { isCurrent, route } from '@/lib/route';
 import { cn, useShared } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
@@ -8,6 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
     CreditCard,
     ExternalLink,
+    FileText,
     FolderTree,
     GalleryHorizontalEnd,
     LayoutDashboard,
@@ -16,6 +18,7 @@ import {
     Package,
     ReceiptText,
     Settings,
+    TicketPercent,
     X,
     type LucideIcon,
 } from 'lucide-react';
@@ -33,11 +36,14 @@ const navigation: { label: string; route: string; match: string; icon: LucideIco
         icon: CreditCard,
     },
     { label: 'Banners', route: 'admin.banners.index', match: 'admin.banners.*', icon: GalleryHorizontalEnd },
+    { label: 'Promo codes', route: 'admin.promo-codes.index', match: 'admin.promo-codes.*', icon: TicketPercent },
+    { label: 'Pages', route: 'admin.pages.index', match: 'admin.pages.*', icon: FileText },
     { label: 'Settings', route: 'admin.settings.edit', match: 'admin.settings.*', icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState(false);
+    const t = useT();
 
     return (
         <div className="min-h-screen bg-slate-100/70 dark:bg-ink-950">
@@ -67,7 +73,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                                 type="button"
                                 onClick={() => setOpen(false)}
                                 className="absolute top-5 -right-12 grid size-9 place-items-center rounded-full bg-white text-slate-700"
-                                aria-label="Close menu"
+                                aria-label={t('Close menu')}
                             >
                                 <X className="size-5" />
                             </button>
@@ -82,12 +88,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                         type="button"
                         onClick={() => setOpen(true)}
                         className="grid size-10 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-white/10"
-                        aria-label="Open menu"
+                        aria-label={t('Open menu')}
                     >
                         <Menu className="size-5" />
                     </button>
                     <span className="font-bold">Admin</span>
-                    <ThemeToggle className="ml-auto" />
+                    <LocaleSwitch className="ml-auto" />
+                    <ThemeToggle />
                 </header>
                 <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
             </div>
@@ -99,6 +106,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     const { store, auth } = useShared();
+    const t = useT();
 
     return (
         <div className="flex h-full flex-col border-r border-slate-200/70 bg-white dark:border-white/5 dark:bg-ink-900">
@@ -135,22 +143,27 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                                 />
                             )}
                             <item.icon className="relative size-4.5" />
-                            <span className="relative">{item.label}</span>
+                            <span className="relative">{t(item.label)}</span>
                         </Link>
                     );
                 })}
             </nav>
 
             <div className="space-y-1 border-t border-slate-200/70 p-3 dark:border-white/5">
-                <a
-                    href={route('home')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5"
-                >
-                    <ExternalLink className="size-4.5" />
-                    View store
-                </a>
+                {/* Toggles live here, the user row below is too narrow for two more buttons. */}
+                <div className="flex items-center gap-1">
+                    <a
+                        href={route('home')}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5"
+                    >
+                        <ExternalLink className="size-4.5" />
+                        {t('View store')}
+                    </a>
+                    <LocaleSwitch className="hidden lg:grid" />
+                    <ThemeToggle className="hidden lg:grid" />
+                </div>
                 <div className="flex items-center gap-3 rounded-xl px-3 py-2">
                     <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-xs font-bold text-white">
                         {auth.user?.name.slice(0, 1)}
@@ -159,13 +172,12 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         <span className="block truncate text-sm font-semibold">{auth.user?.name}</span>
                         <span className="block truncate text-xs text-slate-500">{auth.user?.email}</span>
                     </span>
-                    <ThemeToggle className="hidden size-8 lg:grid" />
                     <button
                         type="button"
                         onClick={() => router.post(route('admin.logout'))}
                         className="grid size-8 place-items-center rounded-lg text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
-                        aria-label="Sign out"
-                        title="Sign out"
+                        aria-label={t('Sign out')}
+                        title={t('Sign out')}
                     >
                         <LogOut className="size-4" />
                     </button>

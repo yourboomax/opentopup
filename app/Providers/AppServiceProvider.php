@@ -7,6 +7,7 @@ use App\Fulfillment\FulfillmentManager;
 use App\Integrations\Omnisaku\OmnisakuClient;
 use App\Payments\PaymentManager;
 use App\Support\StoreSettings;
+use App\WhatsApp\WhatsAppManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PaymentManager::class);
         $this->app->singleton(FulfillmentManager::class);
         $this->app->singleton(AccountCheckManager::class);
+        $this->app->singleton(WhatsAppManager::class);
         $this->app->scoped(StoreSettings::class);
         $this->app->bind(OmnisakuClient::class, fn () => OmnisakuClient::fromConfig());
     }
@@ -47,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('checkout', fn (Request $request) => $limit('checkout')->by('checkout|'.$request->ip())->response($friendly('checkout')));
         RateLimiter::for('lookup', fn (Request $request) => $limit('lookup')->by('lookup|'.$request->ip())->response($friendly('invoice')));
         RateLimiter::for('account-check', fn (Request $request) => $limit('account_check')->by('account-check|'.$request->ip()));
+        RateLimiter::for('promo', fn (Request $request) => $limit('promo')->by('promo|'.$request->ip()));
         RateLimiter::for('invoice', fn (Request $request) => $limit('invoice')->by('invoice|'.$request->ip()));
         RateLimiter::for('search', fn (Request $request) => $limit('search')->by('search|'.$request->ip()));
         RateLimiter::for('webhook', fn (Request $request) => $limit('webhook')->by('webhook|'.$request->ip()));

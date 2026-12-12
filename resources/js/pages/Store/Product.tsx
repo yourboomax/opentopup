@@ -1,3 +1,4 @@
+import { formatCountdown, useSecondsLeft } from '@/components/store/countdown';
 import { PaymentGroupIcon } from '@/components/store/icons';
 import { ProductCard } from '@/components/store/product-card';
 import { ProductCover } from '@/components/store/product-cover';
@@ -27,10 +28,11 @@ import {
     Lock,
     ShieldCheck,
     ShoppingCart,
+    TicketPercent,
     UserSearch,
     Zap,
 } from 'lucide-react';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface ProductDetail {
     id: number;
@@ -58,6 +60,15 @@ interface CheckoutForm {
     account: Record<string, string>;
     contact_phone: string;
     contact_email: string;
+    // Filled from the applied promo right before submit.
+    promo_code: string;
+}
+
+interface AppliedPromo {
+    code: string;
+    label: string;
+    description: string | null;
+    discount: number;
 }
 
 type AccountCheck =
@@ -77,12 +88,70 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
         account: Object.fromEntries(product.fields.map((field) => [field.key, ''])),
         contact_phone: '',
         contact_email: '',
+        promo_code: '',
     });
 
     const item = product.denominations.find((d) => d.id === form.data.denomination_id) ?? null;
     const method = paymentMethods.find((m) => m.id === form.data.payment_method_id) ?? null;
-    const fee = item && method ? feeFor(method, item.price) : 0;
-    const total = item ? item.price + fee : 0;
+    const [promoCode, setPromoCode] = useState('');
+    const [promo, setPromo] = useState<AppliedPromo | null>(null);
+    const [promoError, setPromoError] = useState<string | null>(null);
+    const [applyingPromo, setApplyingPromo] = useState(false);
+
+    // Same order of operations as QuoteOrder on the server: flash sale price,
+    // then the promo discount, then the fee on what is left.
+    const discount = item && promo ? promo.discount : 0;
+    const subtotal = item ? item.price - discount : 0;
+    const fee = item && method ? feeFor(method, subtotal) : 0;
+    const total = item ? subtotal + fee : 0;
+
+    const applyPromo = async (code: string) => {
+        if (!form.data.denomination_id) {
+            setPromoError(t('Pick an item first.'));
+
+            return;
+        }
+
+        setApplyingPromo(true);
+        setPromoError(null);
+
+        try {
+            const response = await fetch(route('products.promo', { slug: product.slug }), {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': xsrfToken(),
+                },
+                body: JSON.stringify({ denomination_id: form.data.denomination_id, promo_code: code }),
+            });
+            const body = await response.json();
+
+            if (response.ok) {
+                setPromo(body as AppliedPromo);
+                setPromoCode(body.code);
+                form.clearErrors('promo_code');
+            } else {
+                setPromo(null);
+                setPromoError(
+                    response.status === 422
+                        ? Object.values(body.errors as Record<string, string[]>)[0][0]
+                        : t('Too many attempts. Please wait a minute and try again.'),
+                );
+            }
+        } catch {
+            setPromoError(t('Could not check the promo code. Please try again.'));
+        } finally {
+            setApplyingPromo(false);
+        }
+    };
+
+    // A discount belongs to one item, so a new item asks the server again.
+    useEffect(() => {
+        if (promo) {
+            void applyPromo(promo.code);
+        }
+    }, [form.data.denomination_id]);
 
     const groupedItems = useMemo(() => {
         const groups = new Map<string, Denomination[]>();
@@ -133,9 +202,18 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
     };
 
     const submit = () => {
+        // expected_total lets the server refuse the order if the price went
+        // up after the buyer confirmed it, for example a sold out flash sale.
+        form.transform((data) => ({ ...data, promo_code: promo?.code ?? '', expected_total: total }));
         form.post(route('checkout', { slug: product.slug }), {
             preserveScroll: true,
-            onError: () => setConfirming(false),
+            onError: (errors) => {
+                setConfirming(false);
+
+                if (errors.promo_code) {
+                    setPromo(null);
+                }
+            },
         });
     };
 
@@ -218,7 +296,7 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                     <Step number={3} title={t('Choose payment')} refCallback={(el) => (steps.current.payment = el)}>
                         <PaymentPicker
                             methods={paymentMethods}
-                            amount={item?.price ?? null}
+                            amount={item ? subtotal : null}
                             selected={form.data.payment_method_id}
                             onSelect={(id) => {
                                 form.setData('payment_method_id', id);
@@ -268,6 +346,63 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                                 />
                             </Field>
                         </div>
+
+                        <div className="mt-5 border-t border-dashed border-slate-200 pt-5 dark:border-white/10">
+                            <p className="flex items-center gap-2 text-sm font-semibold">
+                                <TicketPercent className="size-4 text-brand-500" />
+                                {t('Promo code')} <span className="font-normal text-slate-400">({t('optional')})</span>
+                            </p>
+                            {promo ? (
+                                <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:ring-emerald-500/30">
+                                    <div className="min-w-0">
+                                        <p className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                                            {promo.code}
+                                        </p>
+                                        <p className="truncate text-xs text-emerald-700/80 dark:text-emerald-200/80">
+                                            {promo.description ?? t('You save :amount', { amount: rupiah(discount) })}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setPromo(null);
+                                            setPromoCode('');
+                                        }}
+                                        className="shrink-0 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
+                                    >
+                                        {t('Remove')}
+                                    </button>
+                                </div>
+                            ) : (
+                                <form
+                                    className="mt-2 flex gap-2"
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        void applyPromo(promoCode);
+                                    }}
+                                >
+                                    <Input
+                                        value={promoCode}
+                                        onChange={(event) => setPromoCode(event.target.value.toUpperCase())}
+                                        placeholder={t('Enter a promo code')}
+                                        maxLength={32}
+                                        className="font-mono uppercase"
+                                        invalid={!!(promoError ?? form.errors.promo_code)}
+                                        aria-label={t('Promo code')}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        variant="secondary"
+                                        loading={applyingPromo}
+                                        disabled={!promoCode.trim()}
+                                    >
+                                        {t('Apply')}
+                                    </Button>
+                                </form>
+                            )}
+                            <ErrorText message={promoError ?? form.errors.promo_code} />
+                        </div>
+                        <ErrorText message={(form.errors as Record<string, string | undefined>).checkout} />
                     </Step>
                 </div>
 
@@ -278,6 +413,8 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                             item={item}
                             method={method}
                             fee={fee}
+                            discount={discount}
+                            promoCode={promo?.code ?? null}
                             total={total}
                             onOrder={review}
                             processing={form.processing}
@@ -329,6 +466,12 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                     ))}
                     {check.state === 'found' && <ConfirmRow label={t('Nickname')} value={check.nickname} />}
                     <ConfirmRow label={t('Payment')} value={method?.name ?? ''} />
+                    {discount > 0 && (
+                        <ConfirmRow
+                            label={t('Discount (:code)', { code: promo?.code ?? '' })}
+                            value={`-${rupiah(discount)}`}
+                        />
+                    )}
                     <ConfirmRow label={t('WhatsApp')} value={form.data.contact_phone} mono />
                 </div>
                 <div className="mt-4 flex items-center justify-between px-1">
@@ -346,6 +489,26 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                         {t('Pay now')}
                     </Button>
                 </div>
+                <p className="mt-4 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    {/* Placeholders become links, so the sentence order stays right in every language. */}
+                    {t('By paying you agree to the :terms and the :refund.')
+                        .split(/(:terms|:refund)/)
+                        .map((part) =>
+                            part === ':terms' || part === ':refund' ? (
+                                <a
+                                    key={part}
+                                    href={route('pages.show', { page: part === ':terms' ? 'terms' : 'refund-policy' })}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                                >
+                                    {part === ':terms' ? t('terms and conditions') : t('refund policy')}
+                                </a>
+                            ) : (
+                                part
+                            ),
+                        )}
+                </p>
             </Modal>
         </>
     );
@@ -589,6 +752,9 @@ function ItemOption({
     selected: boolean;
     onSelect: () => void;
 }) {
+    const t = useT();
+    const flash = denomination.flash_sale;
+    const secondsLeft = useSecondsLeft(flash?.ends_at ?? null);
     const discount =
         denomination.original_price && denomination.original_price > denomination.price
             ? Math.round((1 - denomination.price / denomination.original_price) * 100)
@@ -604,7 +770,7 @@ function ItemOption({
                 'relative flex min-h-20 flex-col justify-between rounded-2xl p-3 text-left ring-1 transition',
                 selected
                     ? 'bg-brand-50 ring-2 ring-brand-500 dark:bg-brand-500/15'
-                    : 'bg-slate-50 ring-slate-200 hover:bg-white hover:ring-brand-300 dark:bg-white/[0.03] dark:ring-white/10 dark:hover:ring-brand-500/50',
+                    : 'bg-slate-50 ring-slate-200 hover:bg-white hover:ring-brand-300 dark:bg-white/[0.03] dark:ring-white/10 dark:hover:bg-white/[0.07] dark:hover:ring-brand-500/50',
             )}
         >
             <span className="pr-5 text-sm leading-snug font-semibold">{denomination.name}</span>
@@ -618,6 +784,29 @@ function ItemOption({
                     {rupiah(denomination.price)}
                 </span>
             </span>
+            {flash && (
+                <span className="mt-2 block">
+                    <span className="flex items-center gap-1 text-[11px] font-bold text-accent-600 dark:text-accent-400">
+                        <Zap className="size-3 fill-current" />
+                        <span className="font-mono">
+                            {formatCountdown(secondsLeft, (days) => t(':count days', { count: days }))}
+                        </span>
+                    </span>
+                    {flash.stock !== null && flash.stock_left !== null && (
+                        <span className="mt-1 block">
+                            <span className="block h-1.5 overflow-hidden rounded-full bg-accent-100 dark:bg-white/10">
+                                <span
+                                    className="block h-full rounded-full bg-gradient-to-r from-accent-500 to-rose-500"
+                                    style={{ width: `${Math.max(8, (flash.stock_left / flash.stock) * 100)}%` }}
+                                />
+                            </span>
+                            <span className="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">
+                                {t(':count left', { count: flash.stock_left })}
+                            </span>
+                        </span>
+                    )}
+                </span>
+            )}
             {discount !== null && (
                 <span className="absolute -top-2 right-2 rounded-full bg-accent-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
                     -{discount}%
@@ -779,6 +968,8 @@ function Summary({
     item,
     method,
     fee,
+    discount,
+    promoCode,
     total,
     onOrder,
     processing,
@@ -788,6 +979,8 @@ function Summary({
     item: Denomination | null;
     method: CheckoutPaymentMethod | null;
     fee: number;
+    discount: number;
+    promoCode: string | null;
     total: number;
     onOrder: () => void;
     processing: boolean;
@@ -809,6 +1002,12 @@ function Summary({
             <dl className="mt-5 space-y-2.5 text-sm">
                 <SummaryRow label={t('Item')} value={item?.name ?? '-'} />
                 <SummaryRow label={t('Price')} value={item ? rupiah(item.price) : '-'} />
+                {discount > 0 && (
+                    <SummaryRow
+                        label={t('Discount (:code)', { code: promoCode ?? '' })}
+                        value={`-${rupiah(discount)}`}
+                    />
+                )}
                 <SummaryRow label={t('Payment')} value={method?.name ?? '-'} />
                 <SummaryRow label={t('Fee')} value={item && method ? rupiah(fee) : '-'} />
             </dl>

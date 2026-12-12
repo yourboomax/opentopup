@@ -3,6 +3,10 @@
 namespace App\Actions\Orders;
 
 use App\Enums\OrderStatus;
+use App\Exceptions\PriceChangedException;
+use App\Exceptions\PromoCodeException;
+use App\Jobs\SendOrderWhatsApp;
+use App\Models\Denomination;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
@@ -14,39 +18,62 @@ use Illuminate\Support\Facades\DB;
 
 class CreateOrder
 {
-    public function __construct(private PaymentManager $payments) {}
+    public function __construct(private PaymentManager $payments, private QuoteOrder $quote) {}
 
     /**
      * Prices and fees are always read from the database here. Whatever the
      * browser showed is only a preview and is never trusted.
      *
-     * @param  array{denomination_id: int|string, payment_method_id: int|string, account: array<string, string>, contact_phone: string, contact_email?: string|null}  $input
+     * @param  array{denomination_id: int|string, payment_method_id: int|string, account: array<string, string>, contact_phone: string, contact_email?: string|null, promo_code?: string|null, expected_total?: int|string|null}  $input
      *
      * @throws PaymentGatewayException
+     * @throws PromoCodeException when the code ran out between the preview and now
+     * @throws PriceChangedException when the total went up since the buyer saw it
      */
     public function handle(Product $product, array $input, ?string $ipAddress = null): Order
     {
-        $denomination = $product->denominations()->active()->findOrFail($input['denomination_id']);
         $method = PaymentMethod::query()->active()->findOrFail($input['payment_method_id']);
-
-        $fee = $method->feeFor($denomination->price);
         $fieldKeys = array_column($product->account_fields->fields(), 'key');
 
-        $order = DB::transaction(function () use ($product, $denomination, $method, $fee, $fieldKeys, $input, $ipAddress) {
+        $order = DB::transaction(function () use ($product, $method, $fieldKeys, $input, $ipAddress) {
+            // Locked and re-read, so flash sale stock and promo quotas hold
+            // when many buyers check out at the same moment.
+            $denomination = Denomination::query()
+                ->whereBelongsTo($product)
+                ->active()
+                ->lockForUpdate()
+                ->findOrFail($input['denomination_id']);
+
+            $quote = $this->quote->handle($denomination, $method, $input['promo_code'] ?? null, $input['contact_phone'], lock: true);
+
+            if (filled($input['expected_total'] ?? null) && $quote->total() > (int) $input['expected_total']) {
+                throw PriceChangedException::make();
+            }
+
+            if ($quote->flashSale) {
+                $denomination->increment('flash_sold');
+            }
+
+            $quote->promo?->increment('used_count');
+
             $order = Order::query()->create([
                 'invoice' => InvoiceNumber::generate(),
                 'product_id' => $product->id,
                 'denomination_id' => $denomination->id,
                 'payment_method_id' => $method->id,
+                'promo_code_id' => $quote->promo?->id,
                 'product_name' => $product->name,
                 'denomination_name' => $denomination->name,
                 'payment_method_name' => $method->name,
+                'promo_code' => $quote->promo?->code,
                 'account_data' => Arr::only($input['account'], $fieldKeys),
                 'contact_phone' => $input['contact_phone'],
                 'contact_email' => $input['contact_email'] ?? null,
-                'price' => $denomination->price,
-                'fee' => $fee,
-                'total' => $denomination->price + $fee,
+                'price' => $quote->price,
+                'discount' => $quote->discount,
+                'flash_sale' => $quote->flashSale,
+                'fee' => $quote->fee,
+                'total' => $quote->total(),
                 'status' => OrderStatus::Pending,
                 'gateway' => $method->gateway,
                 'provider' => $product->providerName(),
@@ -54,18 +81,19 @@ class CreateOrder
                 'expires_at' => now()->addMinutes((int) config('store.order_expiry_minutes')),
             ]);
 
+            $order->setRelation('denomination', $denomination);
             $order->log(__('Order created, waiting for payment.'), 'customer', OrderStatus::Pending);
 
             return $order;
         });
 
         $order->setRelation('product', $product);
-        $order->setRelation('denomination', $denomination);
         $order->setRelation('paymentMethod', $method);
 
         try {
             $instruction = $this->payments->gateway($method->gateway)->createPayment($order);
         } catch (PaymentGatewayException $e) {
+            // Cancelling also gives the promo use and flash sale unit back.
             $order->update(['status' => OrderStatus::Cancelled]);
             $order->log(__('Payment could not be created: :reason', ['reason' => $e->getMessage()]), 'system', OrderStatus::Cancelled);
 
@@ -77,6 +105,8 @@ class CreateOrder
             'payment_data' => $instruction->toArray(),
             'expires_at' => $instruction->expiresAt ?? $order->expires_at,
         ]);
+
+        SendOrderWhatsApp::dispatchFor($order, OrderStatus::Pending);
 
         return $order;
     }

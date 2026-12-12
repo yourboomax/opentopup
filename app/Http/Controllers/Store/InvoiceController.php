@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\LookupInvoiceRequest;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Order;
+use App\Support\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,7 +16,7 @@ class InvoiceController extends Controller
 {
     public function lookup(): Response
     {
-        return Inertia::render('Store/Lookup');
+        return Inertia::render('Store/Lookup')->withViewData('meta', new SeoMeta(title: __('Check order')));
     }
 
     public function find(LookupInvoiceRequest $request): RedirectResponse
@@ -41,6 +42,6 @@ class InvoiceController extends Controller
         return Inertia::render('Store/Invoice', [
             'order' => InvoiceResource::make($order)->resolve(),
             'canSimulate' => config('store.demo_mode') && $order->gateway === 'manual',
-        ]);
+        ])->withViewData('meta', new SeoMeta(title: __('Invoice').' '.$order->invoice, index: false));
     }
 }

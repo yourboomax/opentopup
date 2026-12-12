@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Store;
 
 use App\Actions\Orders\CreateOrder;
+use App\Exceptions\PriceChangedException;
+use App\Exceptions\PromoCodeException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\StoreOrderRequest;
 use App\Payments\Exceptions\PaymentGatewayException;
@@ -16,6 +18,10 @@ class CheckoutController extends Controller
             $order = $createOrder->handle($request->product(), $request->validated(), $request->ip());
         } catch (PaymentGatewayException $e) {
             return back()->withErrors(['payment_method_id' => $e->getMessage()]);
+        } catch (PromoCodeException $e) {
+            return back()->withErrors(['promo_code' => $e->getMessage()]);
+        } catch (PriceChangedException $e) {
+            return back()->withErrors(['checkout' => $e->getMessage()]);
         }
 
         return redirect()

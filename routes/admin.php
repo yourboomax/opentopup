@@ -5,8 +5,10 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DenominationController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Admin\SettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +30,12 @@ Route::put('denominations/{denomination}', [DenominationController::class, 'upda
 Route::delete('denominations/{denomination}', [DenominationController::class, 'destroy'])->name('denominations.destroy');
 Route::resource('payment-methods', PaymentMethodController::class)->except('show');
 Route::resource('banners', BannerController::class)->except(['create', 'show', 'edit']);
+Route::resource('promo-codes', PromoCodeController::class)->except('show');
+
+Route::get('pages', [PageController::class, 'index'])->name('pages.index');
+Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
+Route::delete('pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
 
 Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
 Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

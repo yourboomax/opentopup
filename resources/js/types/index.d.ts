@@ -83,12 +83,19 @@ export interface AccountField {
     options: string[] | null;
 }
 
+export interface FlashSale {
+    ends_at: string;
+    stock_left: number | null;
+    stock: number | null;
+}
+
 export interface Denomination {
     id: number;
     name: string;
     group_name: string | null;
     price: number;
     original_price: number | null;
+    flash_sale: FlashSale | null;
 }
 
 export interface CheckoutPaymentMethod {
@@ -127,6 +134,9 @@ export interface Invoice {
     contact_phone: string;
     contact_email: string | null;
     price: number;
+    discount: number;
+    promo_code: string | null;
+    flash_sale: boolean;
     fee: number;
     total: number;
     payment: PaymentInstruction | null;

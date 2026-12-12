@@ -12,8 +12,8 @@ export function Footer() {
 
     return (
         <footer className="relative mt-24 border-t border-slate-200/70 bg-white/60 dark:border-white/5 dark:bg-white/[0.02]">
-            <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-                <div className="space-y-4 lg:col-span-2">
+            <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-8">
+                <div className="space-y-4 md:col-span-3 lg:col-span-2">
                     <Logo store={store} />
                     <p className="max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">
                         {store.footer_note || store.tagline}
@@ -68,6 +68,27 @@ export function Footer() {
                                 </a>
                             </li>
                         )}
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 className="text-sm font-bold">{t('Help')}</h3>
+                    <ul className="mt-4 space-y-2.5 text-sm text-slate-500 dark:text-slate-400">
+                        {[
+                            { page: 'faq', label: 'FAQ' },
+                            { page: 'terms', label: 'Terms and conditions' },
+                            { page: 'privacy', label: 'Privacy policy' },
+                            { page: 'refund-policy', label: 'Refund policy' },
+                        ].map((item) => (
+                            <li key={item.page}>
+                                <Link
+                                    href={route('pages.show', { page: item.page })}
+                                    className="transition hover:text-brand-600 dark:hover:text-brand-400"
+                                >
+                                    {t(item.label)}
+                                </Link>
+                            </li>
+                        ))}
                     </ul>
                 </div>
 

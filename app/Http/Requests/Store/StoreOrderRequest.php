@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Store;
 
+use App\Actions\Orders\QuoteOrder;
+use App\Exceptions\PromoCodeException;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,6 +34,7 @@ class StoreOrderRequest extends FormRequest
         $this->merge([
             'contact_phone' => preg_replace('/[\s().-]/', '', (string) $this->input('contact_phone')),
             'contact_email' => filled($this->input('contact_email')) ? trim((string) $this->input('contact_email')) : null,
+            'promo_code' => filled($this->input('promo_code')) ? trim((string) $this->input('promo_code')) : null,
             'account' => is_array($account) ? array_map(fn ($value) => is_string($value) ? trim($value) : $value, $account) : $account,
         ]);
     }
@@ -62,6 +65,9 @@ class StoreOrderRequest extends FormRequest
             ...$fields->rules(),
             'contact_phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'contact_email' => ['nullable', 'string', 'email:rfc', 'max:120'],
+            'promo_code' => ['nullable', 'string', 'max:32'],
+            // The total the buyer confirmed. A higher server total stops the order.
+            'expected_total' => ['nullable', 'integer', 'min:0'],
         ];
     }
 
@@ -76,6 +82,7 @@ class StoreOrderRequest extends FormRequest
             'payment_method_id' => __('payment method'),
             'contact_phone' => __('WhatsApp number'),
             'contact_email' => __('email'),
+            'promo_code' => __('promo code'),
         ];
     }
 
@@ -91,8 +98,9 @@ class StoreOrderRequest extends FormRequest
     }
 
     /**
-     * Some methods have limits (QRIS up to 10 million, convenience stores
-     * from 10 thousand), checked against the real price.
+     * The promo code, and the limits some methods have (QRIS up to 10
+     * million, convenience stores from 10 thousand), checked against the
+     * real price after any flash sale and discount.
      *
      * @return list<callable>
      */
@@ -100,14 +108,22 @@ class StoreOrderRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($validator->errors()->hasAny(['denomination_id', 'payment_method_id'])) {
+                if ($validator->errors()->hasAny(['denomination_id', 'payment_method_id', 'contact_phone', 'promo_code'])) {
                     return;
                 }
 
-                $price = $this->product()->denominations()->whereKey($this->integer('denomination_id'))->value('price');
-                $method = PaymentMethod::query()->find($this->integer('payment_method_id'));
+                $denomination = $this->product()->denominations()->findOrFail($this->integer('denomination_id'));
+                $method = PaymentMethod::query()->findOrFail($this->integer('payment_method_id'));
 
-                if ($method !== null && ! $method->accepts((int) $price)) {
+                try {
+                    $quote = app(QuoteOrder::class)->handle($denomination, $method, $this->input('promo_code'), $this->input('contact_phone'));
+                } catch (PromoCodeException $e) {
+                    $validator->errors()->add('promo_code', $e->getMessage());
+
+                    return;
+                }
+
+                if (! $method->accepts($quote->subtotal())) {
                     $validator->errors()->add('payment_method_id', __('This payment method is not available for this amount.'));
                 }
             },

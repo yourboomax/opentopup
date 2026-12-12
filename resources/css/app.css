@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@plugin '@tailwindcss/typography';
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/oxanium';
 @import '@fontsource-variable/jetbrains-mono';
