@@ -31,6 +31,7 @@ class PaymentMethod extends Model
         'account_number',
         'account_name',
         'instructions',
+        'unique_code',
         'is_active',
         'sort_order',
     ];
@@ -45,6 +46,7 @@ class PaymentMethod extends Model
             'fee_percent' => 'float',
             'min_amount' => 'integer',
             'max_amount' => 'integer',
+            'unique_code' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -96,7 +98,7 @@ class PaymentMethod extends Model
     #[Scope]
     protected function forCheckout(Builder $query): void
     {
-        $query->select(['id', 'name', 'code', 'group', 'logo', 'fee_flat', 'fee_percent', 'min_amount', 'max_amount']);
+        $query->select(['id', 'name', 'code', 'group', 'logo', 'fee_flat', 'fee_percent', 'min_amount', 'max_amount', 'unique_code']);
     }
 
     #[Scope]

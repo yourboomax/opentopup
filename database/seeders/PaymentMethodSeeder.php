@@ -42,6 +42,7 @@ class PaymentMethodSeeder extends Seeder
                 'max_amount' => $group === PaymentGroup::Qris ? 10000000 : null,
                 'account_number' => $account,
                 'account_name' => $holder,
+                'unique_code' => $gateway === 'manual',
                 'is_active' => $gateway === 'manual',
                 'sort_order' => $position,
             ]);

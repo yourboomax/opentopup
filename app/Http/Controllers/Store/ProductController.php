@@ -29,6 +29,7 @@ class ProductController extends Controller
             // IDs the signed in buyer used before on this product, newest first.
             'savedAccounts' => $request->user('customer')?->savedAccountsFor($product, array_column($product->account_fields->fields(), 'key')) ?? [],
             'paymentMethods' => PaymentMethod::query()->active()->ordered()->forCheckout()->get(),
+            'uniqueCodeMax' => (int) config('store.unique_code_max'),
             'related' => Product::query()->active()->forCards()->relatedTo($product)->ordered()->limit(6)->get(),
         ])->withViewData('meta', new SeoMeta(
             title: __('Top up :name', ['name' => $product->name]),

@@ -49,6 +49,7 @@ class InvoiceResource extends JsonResource
             'promo_code' => $this->promo_code,
             'flash_sale' => $this->flash_sale,
             'fee' => $this->fee,
+            'unique_code' => $this->unique_code,
             'total' => $this->total,
             'payment' => $this->status === OrderStatus::Pending ? $this->payment_data : null,
             'serial_number' => $this->status === OrderStatus::Completed ? $this->serial_number : null,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSettingsRequest extends FormRequest
@@ -30,6 +31,17 @@ class UpdateSettingsRequest extends FormRequest
             'tiktok' => ['nullable', 'regex:/^[A-Za-z0-9._]{1,30}$/'],
             'announcement' => ['nullable', 'string', 'max:200'],
             'footer_note' => ['nullable', 'string', 'max:300'],
+            // One or more addresses, separated by commas.
+            'alert_email' => ['nullable', 'string', 'max:300', function (string $attribute, mixed $value, Closure $fail) {
+                foreach (array_filter(array_map('trim', explode(',', (string) $value))) as $email) {
+                    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                        $fail(__(':email is not a valid email address.', ['email' => $email]));
+                    }
+                }
+            }],
+            'alert_new_manual' => ['boolean'],
+            'alert_paid' => ['boolean'],
+            'alert_failed' => ['boolean'],
         ];
     }
 

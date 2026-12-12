@@ -1,6 +1,6 @@
 import { ImageInput, PageHeader, Panel } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
-import { Field, Input, Textarea } from '@/components/ui/form';
+import { Field, Input, Switch, Textarea } from '@/components/ui/form';
 import AdminLayout from '@/layouts/admin-layout';
 import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
@@ -20,6 +20,11 @@ interface Settings {
     tiktok: string | null;
     announcement: string | null;
     footer_note: string | null;
+    alert_email: string | null;
+    // Switches arrive as "1" or "0".
+    alert_new_manual: string | null;
+    alert_paid: string | null;
+    alert_failed: string | null;
 }
 
 export default function SettingsPage({ settings }: { settings: Settings }) {
@@ -37,6 +42,10 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
         tiktok: settings.tiktok ?? '',
         announcement: settings.announcement ?? '',
         footer_note: settings.footer_note ?? '',
+        alert_email: settings.alert_email ?? '',
+        alert_new_manual: settings.alert_new_manual === '1',
+        alert_paid: settings.alert_paid === '1',
+        alert_failed: settings.alert_failed === '1',
     });
 
     const submit = (event: FormEvent) => {
@@ -138,6 +147,40 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                                     maxLength={300}
                                 />
                             </Field>
+                        </div>
+                    </Panel>
+
+                    <Panel title={t('Admin alerts')}>
+                        <div className="space-y-4">
+                            <Field
+                                label={t('Send alerts to')}
+                                error={form.errors.alert_email}
+                                hint={t('One or more emails, separated by commas. Empty sends to every admin account.')}
+                            >
+                                <Input
+                                    value={form.data.alert_email}
+                                    onChange={(e) => form.setData('alert_email', e.target.value)}
+                                    placeholder="owner@example.com, cs@example.com"
+                                />
+                            </Field>
+                            <Switch
+                                checked={form.data.alert_new_manual}
+                                onChange={(value) => form.setData('alert_new_manual', value)}
+                                label={t('New manual transfer')}
+                                description={t('An order waits for a transfer you confirm by hand.')}
+                            />
+                            <Switch
+                                checked={form.data.alert_failed}
+                                onChange={(value) => form.setData('alert_failed', value)}
+                                label={t('Delivery failed')}
+                                description={t('The supplier could not deliver, retry or refund it.')}
+                            />
+                            <Switch
+                                checked={form.data.alert_paid}
+                                onChange={(value) => form.setData('alert_paid', value)}
+                                label={t('Every paid order')}
+                                description={t('One email per sale. Handy for small stores, noisy for big ones.')}
+                            />
                         </div>
                     </Panel>
                 </div>

@@ -12,14 +12,14 @@ use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Payments\Exceptions\PaymentGatewayException;
 use App\Payments\PaymentManager;
-use App\Support\BuyerUpdates;
 use App\Support\InvoiceNumber;
+use App\Support\OrderNotifications;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class CreateOrder
 {
-    public function __construct(private PaymentManager $payments, private QuoteOrder $quote) {}
+    public function __construct(private PaymentManager $payments, private QuoteOrder $quote, private PickUniqueCode $uniqueCodes) {}
 
     /**
      * Prices and fees are always read from the database here. Whatever the
@@ -58,6 +58,12 @@ class CreateOrder
                 throw PriceChangedException::make();
             }
 
+            // Added after the price check: the buyer only sees the code on
+            // the invoice, so it must not count as a price that went up.
+            $uniqueCode = $method->gateway === 'manual' && $method->unique_code
+                ? $this->uniqueCodes->handle($quote->total())
+                : 0;
+
             if ($quote->flashSale) {
                 $denomination->increment('flash_sold');
             }
@@ -82,7 +88,8 @@ class CreateOrder
                 'discount' => $quote->discount,
                 'flash_sale' => $quote->flashSale,
                 'fee' => $quote->fee,
-                'total' => $quote->total(),
+                'unique_code' => $uniqueCode,
+                'total' => $quote->total() + $uniqueCode,
                 'status' => OrderStatus::Pending,
                 'gateway' => $method->gateway,
                 'provider' => $product->providerName(),
@@ -120,7 +127,7 @@ class CreateOrder
             'expires_at' => $instruction->expiresAt ?? $order->expires_at,
         ]);
 
-        BuyerUpdates::send($order, OrderStatus::Pending);
+        OrderNotifications::send($order, OrderStatus::Pending);
 
         return $order;
     }

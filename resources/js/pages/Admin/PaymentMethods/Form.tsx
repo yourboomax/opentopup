@@ -25,6 +25,7 @@ interface MethodData {
     account_number: string | null;
     account_name: string | null;
     instructions: string | null;
+    unique_code: boolean;
     is_active: boolean;
     sort_order: number;
 }
@@ -54,6 +55,7 @@ export default function PaymentMethodForm({
         account_number: method?.account_number ?? '',
         account_name: method?.account_name ?? '',
         instructions: method?.instructions ?? '',
+        unique_code: method?.unique_code ?? true,
         is_active: method?.is_active ?? true,
         sort_order: method?.sort_order ?? 0,
     });
@@ -181,6 +183,16 @@ export default function PaymentMethodForm({
                                         onChange={(e) => form.setData('instructions', e.target.value)}
                                     />
                                 </Field>
+                                <div className="sm:col-span-2">
+                                    <Switch
+                                        checked={form.data.unique_code}
+                                        onChange={(value) => form.setData('unique_code', value)}
+                                        label={t('Add a unique code')}
+                                        description={t(
+                                            'Adds a few rupiah to the total, so every unpaid order waits for a different amount and you can match each transfer to one order.',
+                                        )}
+                                    />
+                                </div>
                             </div>
                         </Panel>
                     )}

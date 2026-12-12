@@ -1,5 +1,3 @@
-@inject('settings', 'App\Support\StoreSettings')
-@php($brand = $settings->color('primary_color'))
 <x-email.layout :preheader="$intro">
     <h1 style="margin:0 0 10px;font-size:22px;line-height:28px;font-weight:800;color:#0f172a;">{{ $headline }}</h1>
     <p style="margin:0 0 20px;font-size:15px;line-height:23px;color:#334155;">{{ $intro }}</p>
@@ -11,20 +9,7 @@
         </div>
     @endif
 
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-radius:14px;background:#f8fafc;font-size:14px;">
-        @foreach ($rows as $row)
-            <tr>
-                <td style="padding:{{ $loop->first ? '14px' : '7px' }} 16px {{ $loop->last ? '14px' : '7px' }};color:#64748b;">{{ $row['label'] }}</td>
-                <td align="right" style="padding:{{ $loop->first ? '14px' : '7px' }} 16px {{ $loop->last ? '14px' : '7px' }};font-weight:{{ $loop->last ? '800' : '600' }};color:{{ $loop->last ? $brand : '#0f172a' }};{{ $loop->last ? 'font-size:17px;' : '' }}">{{ $row['value'] }}</td>
-            </tr>
-        @endforeach
-    </table>
+    <x-email.summary :rows="$rows" />
 
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-        <tr>
-            <td style="border-radius:12px;background:{{ $brand }};">
-                <a href="{{ $buttonUrl }}" style="display:inline-block;padding:13px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">{{ $buttonLabel }}</a>
-            </td>
-        </tr>
-    </table>
+    <x-email.button :url="$buttonUrl">{{ $buttonLabel }}</x-email.button>
 </x-email.layout>

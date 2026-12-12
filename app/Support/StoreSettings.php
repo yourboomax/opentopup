@@ -36,6 +36,11 @@ class StoreSettings
             'tiktok' => null,
             'announcement' => null,
             'footer_note' => null,
+            // Admin alerts by email. Empty address: every admin account.
+            'alert_email' => null,
+            'alert_new_manual' => '1',
+            'alert_paid' => '0',
+            'alert_failed' => '1',
         ];
     }
 
@@ -65,11 +70,18 @@ class StoreSettings
     public function update(array $values): void
     {
         foreach (array_intersect_key($values, $this->defaults()) as $key => $value) {
+            // Switches are kept as "1" and "0", the column holds text.
+            $value = is_bool($value) ? ($value ? '1' : '0') : $value;
             Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         }
 
         Cache::forget(self::CACHE_KEY);
         $this->values = null;
+    }
+
+    public function enabled(string $key): bool
+    {
+        return $this->get($key) === '1';
     }
 
     public function siteName(): string

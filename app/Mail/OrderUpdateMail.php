@@ -107,6 +107,9 @@ class OrderUpdateMail extends Mailable
             $order->discount > 0
                 ? ['label' => __('Discount (:code)', ['code' => $order->promo_code]), 'value' => '-'.Money::format($order->discount)]
                 : null,
+            $order->unique_code > 0
+                ? ['label' => __('Unique code'), 'value' => Money::format($order->unique_code)]
+                : null,
             ['label' => __('Total'), 'value' => Money::format($order->total)],
         ]));
     }

@@ -54,6 +54,7 @@ interface Props {
     canCheckAccount: boolean;
     // ID details the signed in buyer used on this product before.
     savedAccounts: Record<string, string>[];
+    uniqueCodeMax: number;
 }
 
 interface CheckoutForm {
@@ -78,7 +79,14 @@ type AccountCheck =
 
 const GROUP_ORDER: PaymentGroup[] = ['qris', 'ewallet', 'virtual_account', 'bank_transfer', 'retail'];
 
-export default function Product({ product, paymentMethods, related, canCheckAccount, savedAccounts }: Props) {
+export default function Product({
+    product,
+    paymentMethods,
+    related,
+    canCheckAccount,
+    savedAccounts,
+    uniqueCodeMax,
+}: Props) {
     const t = useT();
     const { customer } = useShared();
     const [confirming, setConfirming] = useState(false);
@@ -530,6 +538,14 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                         {rupiah(total)}
                     </span>
                 </div>
+                {method?.unique_code && uniqueCodeMax > 0 && (
+                    <p className="mt-2 px-1 text-xs text-slate-500 dark:text-slate-400">
+                        {t(
+                            'A unique code of up to :amount is added so we can find your transfer. The exact amount is on the invoice.',
+                            { amount: rupiah(uniqueCodeMax) },
+                        )}
+                    </p>
+                )}
                 <div className="mt-6 grid grid-cols-2 gap-3">
                     <Button variant="secondary" onClick={() => setConfirming(false)}>
                         {t('Change')}

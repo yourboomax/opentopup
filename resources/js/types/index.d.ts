@@ -109,6 +109,8 @@ export interface CheckoutPaymentMethod {
     fee_percent: number;
     min_amount: number;
     max_amount: number | null;
+    // A manual transfer that gets a small unique amount added at checkout.
+    unique_code: boolean;
 }
 
 export interface PaymentInstruction {
@@ -139,6 +141,7 @@ export interface Invoice {
     promo_code: string | null;
     flash_sale: boolean;
     fee: number;
+    unique_code: number;
     total: number;
     payment: PaymentInstruction | null;
     serial_number: string | null;

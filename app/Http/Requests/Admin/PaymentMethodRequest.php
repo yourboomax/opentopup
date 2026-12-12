@@ -17,7 +17,11 @@ class PaymentMethodRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['code' => Str::slug((string) ($this->input('code') ?: $this->input('name')))]);
+        $this->merge([
+            'code' => Str::slug((string) ($this->input('code') ?: $this->input('name'))),
+            // Gateways bill the exact amount themselves, only manual transfers need a code.
+            'unique_code' => $this->input('gateway') === 'manual' && $this->boolean('unique_code'),
+        ]);
     }
 
     /**
@@ -40,6 +44,7 @@ class PaymentMethodRequest extends FormRequest
             'account_number' => ['nullable', 'string', 'max:500'],
             'account_name' => ['nullable', 'string', 'max:120'],
             'instructions' => ['nullable', 'string', 'max:2000'],
+            'unique_code' => ['boolean'],
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
         ];

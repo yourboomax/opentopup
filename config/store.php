@@ -34,6 +34,11 @@ return [
     // gateway references do not pile up.
     'order_expiry_minutes' => (int) env('STORE_ORDER_EXPIRY_MINUTES', 60),
 
+    // Manual transfers get Rp 1 up to this much on top, so every unpaid
+    // order waits for a different amount. 0 turns it off. Each payment
+    // method can opt out in the admin.
+    'unique_code_max' => (int) env('STORE_UNIQUE_CODE_MAX', 999),
+
     'currency' => 'IDR',
 
     'locales' => ['id', 'en'],

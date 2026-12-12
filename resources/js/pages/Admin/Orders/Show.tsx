@@ -30,6 +30,7 @@ interface Props {
         promo_code: string | null;
         flash_sale: boolean;
         fee: number;
+        unique_code: number;
         total: number;
         gateway: string;
         payment_reference: string | null;
@@ -175,7 +176,9 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                         <dl
                             className={cn(
                                 'mt-6 grid gap-3 border-t border-slate-100 pt-5 text-sm dark:border-white/5',
-                                order.discount > 0 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3',
+                                order.discount > 0 || order.unique_code > 0
+                                    ? 'grid-cols-2 sm:grid-cols-4'
+                                    : 'grid-cols-3',
                             )}
                         >
                             <Amount label={order.flash_sale ? t('Flash sale price') : t('Price')} value={order.price} />
@@ -186,6 +189,7 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                                 />
                             )}
                             <Amount label={t('Fee')} value={order.fee} />
+                            {order.unique_code > 0 && <Amount label={t('Unique code')} value={order.unique_code} />}
                             <Amount label={t('Total')} value={order.total} strong />
                         </dl>
                     </Panel>

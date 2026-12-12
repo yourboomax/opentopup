@@ -5,7 +5,7 @@ namespace App\Observers;
 use App\Actions\Orders\SyncOrderReservations;
 use App\Enums\OrderStatus;
 use App\Models\Order;
-use App\Support\BuyerUpdates;
+use App\Support\OrderNotifications;
 
 class OrderObserver
 {
@@ -34,6 +34,6 @@ class OrderObserver
             $this->reservations->handle($order, $from, $order->status);
         }
 
-        BuyerUpdates::send($order, $order->status);
+        OrderNotifications::send($order, $order->status);
     }
 }

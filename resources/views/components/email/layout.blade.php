@@ -1,4 +1,4 @@
-@props(['preheader' => ''])
+@props(['preheader' => '', 'support' => true])
 @inject('settings', 'App\Support\StoreSettings')
 @php
     // Mail clients ignore stylesheets, so everything is inline.
@@ -37,7 +37,7 @@
                     </tr>
                     <tr>
                         <td style="padding:20px 8px 0;font-size:12px;line-height:18px;color:#64748b;text-align:center;">
-                            @if ($whatsapp !== '' || $email)
+                            @if ($support && ($whatsapp !== '' || $email))
                                 {{ __('Need help?') }}
                                 @if ($whatsapp !== '')
                                     <a href="https://wa.me/{{ $whatsapp }}" style="color:{{ $brand }};text-decoration:none;font-weight:600;">WhatsApp</a>
