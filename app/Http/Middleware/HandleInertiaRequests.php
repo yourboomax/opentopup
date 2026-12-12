@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\InitialAdmin;
 use App\Support\StoreSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -10,7 +11,7 @@ class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
-    public function __construct(private StoreSettings $settings) {}
+    public function __construct(private StoreSettings $settings, private InitialAdmin $initialAdmin) {}
 
     /**
      * @return array<string, mixed>
@@ -30,7 +31,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => fn () => app()->getLocale(),
             'locales' => fn () => config('store.locales'),
             'translations' => fn () => $this->translations(app()->getLocale()),
-            'demo' => fn () => (bool) config('store.demo_mode'),
+            'demoLogin' => fn () => $this->initialAdmin->demoLogin(),
             'showcase' => fn () => config('store.showcase.enabled') ? [
                 'repository_url' => config('store.showcase.repository_url'),
                 'partner' => config('store.showcase.partner'),

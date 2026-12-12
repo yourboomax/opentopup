@@ -53,6 +53,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | First admin
+    |--------------------------------------------------------------------------
+    |
+    | The account "php artisan db:seed" creates. Without a password a local
+    | install gets the well known "password" and production gets a random
+    | one that the seeder prints once, so a live server never keeps the
+    | login that is written in the README.
+    |
+    */
+
+    'admin' => [
+        'email' => env('STORE_ADMIN_EMAIL', 'admin@example.com'),
+        'password' => env('STORE_ADMIN_PASSWORD'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Showcase
     |--------------------------------------------------------------------------
     |

@@ -9,8 +9,8 @@ import { LockKeyhole } from 'lucide-react';
 import type { FormEvent } from 'react';
 
 export default function Login() {
-    const { store, demo } = useShared();
-    const form = useForm({ email: demo ? 'admin@example.com' : '', password: '', remember: false });
+    const { store, demoLogin } = useShared();
+    const form = useForm({ email: demoLogin?.email ?? '', password: '', remember: false });
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -75,8 +75,10 @@ export default function Login() {
                         </Button>
                     </form>
                 </div>
-                {demo && (
-                    <p className="mt-4 text-center text-xs text-slate-500">Demo login: admin@example.com / password</p>
+                {demoLogin && (
+                    <p className="mt-4 text-center text-xs text-slate-500">
+                        Demo login: {demoLogin.email} / {demoLogin.password}
+                    </p>
                 )}
             </motion.div>
         </div>
