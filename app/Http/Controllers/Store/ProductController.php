@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Store;
 
+use App\AccountCheck\AccountCheckManager;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
 use App\Models\Product;
@@ -10,7 +11,7 @@ use Inertia\Response;
 
 class ProductController extends Controller
 {
-    public function show(string $slug): Response
+    public function show(string $slug, AccountCheckManager $checks): Response
     {
         $product = Product::query()->active()->whereSlug($slug)->withStorefrontDetails()->firstOrFail();
 
@@ -21,6 +22,7 @@ class ProductController extends Controller
                 'fields' => $product->account_fields->fields(),
                 'denominations' => $product->denominations->map->only(['id', 'name', 'group_name', 'price', 'original_price']),
             ],
+            'canCheckAccount' => $checks->supports($product),
             'paymentMethods' => PaymentMethod::query()->active()->ordered()->forCheckout()->get(),
             'related' => Product::query()->active()->forCards()->relatedTo($product)->ordered()->limit(6)->get(),
         ]);
