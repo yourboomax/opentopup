@@ -1,0 +1,12 @@
+# When this folder sits inside htdocs (XAMPP and similar), the browser can
+# reach the project root. Only public/ may be served. Everything else,
+# .env, storage, vendor and the database, is refused.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ %{REQUEST_URI}public/ [R=302,L]
+    RewriteRule ^(?!public(/|$)) - [F,L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
