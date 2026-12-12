@@ -5,11 +5,11 @@ import { useTheme } from '@/lib/theme';
 import { cn, useShared } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { GitFork, Moon, ReceiptText, Search, Sun } from 'lucide-react';
+import { GitFork, LogIn, Moon, ReceiptText, Search, Sun, UserRound } from 'lucide-react';
 
 export function Header({ onSearch }: { onSearch: () => void }) {
     const t = useT();
-    const { store, showcase } = useShared();
+    const { store, showcase, customer } = useShared();
 
     return (
         <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/5 dark:bg-ink-950/70">
@@ -59,6 +59,23 @@ export function Header({ onSearch }: { onSearch: () => void }) {
                     )}
                     <LocaleSwitch />
                     <ThemeToggle />
+                    {customer ? (
+                        <Link
+                            href={route('customer.account')}
+                            className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-semibold text-brand-700 ring-1 ring-brand-100 transition hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-500/20 dark:hover:bg-brand-500/25"
+                        >
+                            <UserRound className="size-4" />
+                            <span className="hidden max-w-32 truncate sm:inline">{customer.name}</span>
+                        </Link>
+                    ) : (
+                        <Link
+                            href={route('customer.login')}
+                            className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:bg-brand-700"
+                        >
+                            <LogIn className="size-4" />
+                            <span className="hidden sm:inline">{t('Sign in')}</span>
+                        </Link>
+                    )}
                 </nav>
             </div>
         </header>

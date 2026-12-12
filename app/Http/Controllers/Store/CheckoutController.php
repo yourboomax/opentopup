@@ -15,7 +15,7 @@ class CheckoutController extends Controller
     public function __invoke(StoreOrderRequest $request, CreateOrder $createOrder): RedirectResponse
     {
         try {
-            $order = $createOrder->handle($request->product(), $request->validated(), $request->ip());
+            $order = $createOrder->handle($request->product(), $request->validated(), $request->ip(), $request->user('customer'));
         } catch (PaymentGatewayException $e) {
             return back()->withErrors(['payment_method_id' => $e->getMessage()]);
         } catch (PromoCodeException $e) {

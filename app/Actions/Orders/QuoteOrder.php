@@ -23,11 +23,12 @@ class QuoteOrder
         Denomination $denomination,
         PaymentMethod $method,
         ?string $promoCode = null,
+        ?string $email = null,
         ?string $phone = null,
         bool $lock = false,
     ): OrderQuote {
         $price = $denomination->currentPrice();
-        $promo = filled($promoCode) ? $this->promo((string) $promoCode, $denomination, $phone, $lock) : null;
+        $promo = filled($promoCode) ? $this->promo((string) $promoCode, $denomination, $email, $phone, $lock) : null;
         $discount = $promo?->discountFor($price) ?? 0;
 
         return new OrderQuote(
@@ -40,9 +41,12 @@ class QuoteOrder
     }
 
     /**
+     * The per buyer limit needs the buyer's email, the preview before
+     * checkout leaves it out and checkout checks it.
+     *
      * @throws PromoCodeException
      */
-    public function promo(string $code, Denomination $denomination, ?string $phone = null, bool $lock = false): PromoCode
+    public function promo(string $code, Denomination $denomination, ?string $email = null, ?string $phone = null, bool $lock = false): PromoCode
     {
         $promo = PromoCode::query()->whereCode($code)->when($lock, fn ($query) => $query->lockForUpdate())->first();
 
@@ -54,7 +58,7 @@ class QuoteOrder
             $promo->product_id !== null && $promo->product_id !== $denomination->product_id => throw PromoCodeException::otherProduct(),
             $denomination->onFlashSale() => throw PromoCodeException::flashSale(),
             $denomination->price < max($promo->min_purchase, PromoCode::MIN_PAYABLE + 1) => throw PromoCodeException::minimum(max($promo->min_purchase, PromoCode::MIN_PAYABLE + 1)),
-            $phone !== null && $promo->per_phone_limit !== null && $promo->usesBy($phone) >= $promo->per_phone_limit => throw PromoCodeException::perPhone(),
+            $email !== null && $promo->per_buyer_limit !== null && $promo->usesBy($email, $phone) >= $promo->per_buyer_limit => throw PromoCodeException::perBuyer(),
             default => null,
         };
 

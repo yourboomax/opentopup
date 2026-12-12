@@ -22,8 +22,14 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'store' => fn () => $this->settings->forFrontend(),
             'auth' => [
-                'user' => fn () => $request->user()?->only(['id', 'name', 'email', 'is_admin']),
+                'user' => fn () => $request->user('web')?->only(['id', 'name', 'email', 'is_admin']),
             ],
+            // The signed in buyer, used to fill in checkout.
+            'customer' => function () use ($request) {
+                $customer = $request->user('customer');
+
+                return $customer ? ['email' => $customer->email, 'phone' => $customer->phone, 'name' => $customer->displayName()] : null;
+            },
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

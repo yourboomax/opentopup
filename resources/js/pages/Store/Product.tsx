@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import StoreLayout from '@/layouts/store-layout';
 import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
-import { cn, feeFor, rupiah } from '@/lib/utils';
+import { cn, feeFor, rupiah, useShared } from '@/lib/utils';
 import type {
     AccountField,
     CheckoutPaymentMethod,
@@ -52,6 +52,8 @@ interface Props {
     paymentMethods: CheckoutPaymentMethod[];
     related: RelatedProduct[];
     canCheckAccount: boolean;
+    // ID details the signed in buyer used on this product before.
+    savedAccounts: Record<string, string>[];
 }
 
 interface CheckoutForm {
@@ -76,8 +78,9 @@ type AccountCheck =
 
 const GROUP_ORDER: PaymentGroup[] = ['qris', 'ewallet', 'virtual_account', 'bank_transfer', 'retail'];
 
-export default function Product({ product, paymentMethods, related, canCheckAccount }: Props) {
+export default function Product({ product, paymentMethods, related, canCheckAccount, savedAccounts }: Props) {
     const t = useT();
+    const { customer } = useShared();
     const [confirming, setConfirming] = useState(false);
     const [check, setCheck] = useState<AccountCheck>({ state: 'idle' });
     const steps = useRef<Record<string, HTMLElement | null>>({});
@@ -85,9 +88,10 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
     const form = useForm<CheckoutForm>({
         denomination_id: null,
         payment_method_id: null,
-        account: Object.fromEntries(product.fields.map((field) => [field.key, ''])),
-        contact_phone: '',
-        contact_email: '',
+        // A returning buyer starts with the ID they used last time.
+        account: savedAccounts[0] ?? Object.fromEntries(product.fields.map((field) => [field.key, ''])),
+        contact_phone: customer?.phone ?? '',
+        contact_email: customer?.email ?? '',
         promo_code: '',
     });
 
@@ -180,7 +184,7 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
 
         if (!form.data.denomination_id) errors.denomination_id = t('Pick an item first.');
         if (!form.data.payment_method_id) errors.payment_method_id = t('Pick a payment method.');
-        if (!form.data.contact_phone.trim()) errors.contact_phone = t('WhatsApp number is required.');
+        if (!form.data.contact_email.trim()) errors.contact_email = t('Email is required.');
 
         if (Object.keys(errors).length > 0) {
             form.setError(errors as Record<keyof CheckoutForm, string>);
@@ -188,7 +192,7 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
             scrollTo(
                 first.startsWith('account')
                     ? 'account'
-                    : first === 'contact_phone'
+                    : first === 'contact_email'
                       ? 'contact'
                       : first === 'denomination_id'
                         ? 'item'
@@ -248,6 +252,37 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                                 />
                             ))}
                         </div>
+                        {savedAccounts.length > 0 && (
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                    {t('Saved IDs')}
+                                </span>
+                                {savedAccounts.map((saved) => {
+                                    const active = product.fields.every(
+                                        (field) => form.data.account[field.key] === saved[field.key],
+                                    );
+
+                                    return (
+                                        <button
+                                            key={JSON.stringify(saved)}
+                                            type="button"
+                                            onClick={() => {
+                                                form.setData('account', saved);
+                                                setCheck({ state: 'idle' });
+                                            }}
+                                            className={cn(
+                                                'rounded-lg px-2.5 py-1 font-mono text-xs font-semibold ring-1 transition',
+                                                active
+                                                    ? 'bg-brand-50 text-brand-700 ring-brand-300 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-500/40'
+                                                    : 'text-slate-600 ring-slate-200 hover:ring-brand-300 dark:text-slate-300 dark:ring-white/10',
+                                            )}
+                                        >
+                                            {product.fields.map((field) => saved[field.key]).join(' · ')}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                         {canCheckAccount && (
                             <AccountChecker
                                 slug={product.slug}
@@ -309,10 +344,31 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                     <Step number={4} title={t('Contact details')} refCallback={(el) => (steps.current.contact = el)}>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field
-                                label={t('WhatsApp number')}
+                                label={t('Email')}
+                                htmlFor="contact_email"
+                                error={form.errors.contact_email}
+                                hint={t('Your receipt and order updates are sent here.')}
+                            >
+                                <Input
+                                    id="contact_email"
+                                    type="email"
+                                    autoComplete="email"
+                                    placeholder="you@example.com"
+                                    value={form.data.contact_email}
+                                    invalid={!!form.errors.contact_email}
+                                    onChange={(event) => form.setData('contact_email', event.target.value)}
+                                />
+                            </Field>
+                            <Field
+                                label={
+                                    <>
+                                        {t('WhatsApp number')}{' '}
+                                        <span className="font-normal text-slate-400">({t('optional')})</span>
+                                    </>
+                                }
                                 htmlFor="contact_phone"
                                 error={form.errors.contact_phone}
-                                hint={t('We send payment and delivery updates here.')}
+                                hint={t('Only used if our support needs to reach you.')}
                             >
                                 <Input
                                     id="contact_phone"
@@ -325,27 +381,18 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                                     onChange={(event) => form.setData('contact_phone', event.target.value)}
                                 />
                             </Field>
-                            <Field
-                                label={
-                                    <>
-                                        {t('Email')}{' '}
-                                        <span className="font-normal text-slate-400">({t('optional')})</span>
-                                    </>
-                                }
-                                htmlFor="contact_email"
-                                error={form.errors.contact_email}
-                            >
-                                <Input
-                                    id="contact_email"
-                                    type="email"
-                                    autoComplete="email"
-                                    placeholder="you@example.com"
-                                    value={form.data.contact_email}
-                                    invalid={!!form.errors.contact_email}
-                                    onChange={(event) => form.setData('contact_email', event.target.value)}
-                                />
-                            </Field>
                         </div>
+                        {!customer && (
+                            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                                {t('Have an account?')}{' '}
+                                <Link
+                                    href={route('customer.login')}
+                                    className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                                >
+                                    {t('Sign in to keep your order history and saved IDs.')}
+                                </Link>
+                            </p>
+                        )}
 
                         <div className="mt-5 border-t border-dashed border-slate-200 pt-5 dark:border-white/10">
                             <p className="flex items-center gap-2 text-sm font-semibold">
@@ -472,7 +519,10 @@ export default function Product({ product, paymentMethods, related, canCheckAcco
                             value={`-${rupiah(discount)}`}
                         />
                     )}
-                    <ConfirmRow label={t('WhatsApp')} value={form.data.contact_phone} mono />
+                    <ConfirmRow label={t('Email')} value={form.data.contact_email} />
+                    {form.data.contact_phone.trim() && (
+                        <ConfirmRow label={t('WhatsApp')} value={form.data.contact_phone} mono />
+                    )}
                 </div>
                 <div className="mt-4 flex items-center justify-between px-1">
                     <span className="text-sm text-slate-500 dark:text-slate-400">{t('Total to pay')}</span>

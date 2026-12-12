@@ -26,6 +26,7 @@ class Order extends Model
      * themselves. Nothing here is ever filled straight from a request.
      */
     protected $fillable = [
+        'customer_id',
         'invoice',
         'product_id',
         'denomination_id',
@@ -104,6 +105,14 @@ class Order extends Model
     }
 
     /**
+     * @return BelongsTo<Customer, $this>
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /**
      * @return BelongsTo<PromoCode, $this>
      */
     public function promoCode(): BelongsTo
@@ -165,6 +174,22 @@ class Order extends Model
         $local = substr(PhoneNumber::normalize($phone), 2);
 
         $query->whereIn('contact_phone', ['0'.$local, '62'.$local, '+62'.$local]);
+    }
+
+    /**
+     * Orders of the same buyer: same email, or same WhatsApp number when
+     * one was given.
+     */
+    #[Scope]
+    protected function fromBuyer(Builder $query, string $email, ?string $phone = null): void
+    {
+        $query->where(function (Builder $query) use ($email, $phone) {
+            $query->whereRaw('LOWER(contact_email) = ?', [mb_strtolower(trim($email))]);
+
+            if (filled($phone)) {
+                $query->orWhere(fn (Builder $query) => $query->fromPhone($phone));
+            }
+        });
     }
 
     #[Scope]

@@ -117,7 +117,7 @@ it('never shows WhatsApp results on the public invoice', function () {
 
 it('only sends the statuses listed in the config', function () {
     fakeFonnte();
-    config(['whatsapp.notify' => ['completed']]);
+    config(['store.order_updates.statuses' => ['completed']]);
 
     $order = placeOrder();
     app(MarkOrderPaid::class)->handle($order, 'gateway:test');

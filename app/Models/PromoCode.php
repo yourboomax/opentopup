@@ -34,7 +34,7 @@ class PromoCode extends Model
         'max_discount',
         'min_purchase',
         'quota',
-        'per_phone_limit',
+        'per_buyer_limit',
         'product_id',
         'starts_at',
         'ends_at',
@@ -50,7 +50,7 @@ class PromoCode extends Model
             'min_purchase' => 'integer',
             'quota' => 'integer',
             'used_count' => 'integer',
-            'per_phone_limit' => 'integer',
+            'per_buyer_limit' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_active' => 'boolean',
@@ -110,13 +110,13 @@ class PromoCode extends Model
     }
 
     /**
-     * Orders that still hold this code for the number, in any of the forms
-     * checkout accepts (08..., 628..., +628...).
+     * Orders that still hold this code for the buyer, matched by email or
+     * WhatsApp number, so a second address alone does not get around it.
      */
-    public function usesBy(string $phone): int
+    public function usesBy(string $email, ?string $phone = null): int
     {
         return $this->orders()
-            ->fromPhone($phone)
+            ->fromBuyer($email, $phone)
             ->whereNotIn('status', [OrderStatus::Expired, OrderStatus::Cancelled])
             ->count();
     }

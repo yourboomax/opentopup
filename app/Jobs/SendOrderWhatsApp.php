@@ -29,7 +29,7 @@ class SendOrderWhatsApp implements ShouldQueue
     public static function dispatchFor(Order $order, OrderStatus $status): void
     {
         if (! app(WhatsAppManager::class)->enabled()
-            || ! in_array($status->value, config('whatsapp.notify', []), true)
+            || ! in_array($status->value, config('store.order_updates.statuses', []), true)
             || blank($order->contact_phone)) {
             return;
         }

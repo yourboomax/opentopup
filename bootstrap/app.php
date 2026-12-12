@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware(['web', 'auth', 'admin'])
+            Route::middleware(['web', 'auth:web', 'admin'])
                 ->prefix('admin')
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
@@ -39,8 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // CSRF token.
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
 
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // Admins and buyers have their own sign in page.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('customer.login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.dashboard') : route('customer.account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Friendly error pages, while keeping the detailed debug page for

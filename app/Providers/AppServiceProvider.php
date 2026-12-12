@@ -54,6 +54,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('search', fn (Request $request) => $limit('search')->by('search|'.$request->ip()));
         RateLimiter::for('webhook', fn (Request $request) => $limit('webhook')->by('webhook|'.$request->ip()));
 
+        // A code goes out at most three times per address every ten minutes.
+        RateLimiter::for('login-code', fn (Request $request) => [
+            Limit::perMinutes(10, 3)->by('login-code|'.mb_strtolower(trim((string) $request->input('email'))))->response($friendly('email')),
+            Limit::perMinute(10)->by('login-code-ip|'.$request->ip())->response($friendly('email')),
+        ]);
+        RateLimiter::for('login-verify', fn (Request $request) => Limit::perMinute(10)->by('login-verify|'.$request->ip())->response($friendly('code')));
+
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(5)->by('login|'.mb_strtolower((string) $request->input('email')).'|'.$request->ip())->response($friendly('email')),
             Limit::perMinute(20)->by('login-ip|'.$request->ip())->response($friendly('email')),

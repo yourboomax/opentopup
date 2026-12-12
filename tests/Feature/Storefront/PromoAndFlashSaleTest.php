@@ -80,27 +80,32 @@ it('limits a promo to one product when set', function () {
     checkout(['promo_code' => 'ONLYOTHER'])->assertSessionHasErrors(['promo_code' => 'This promo code is not valid for this product.']);
 });
 
-it('counts uses per WhatsApp number in every format', function () {
-    PromoCode::factory()->create(['code' => 'SEKALI', 'per_phone_limit' => 1]);
+it('counts uses per buyer by email or WhatsApp number', function () {
+    PromoCode::factory()->create(['code' => 'SEKALI', 'per_buyer_limit' => 1]);
 
-    checkout(['promo_code' => 'SEKALI', 'contact_phone' => '081234567890'])->assertRedirect();
-    checkout(['promo_code' => 'SEKALI', 'contact_phone' => '+6281234567890'])
-        ->assertSessionHasErrors(['promo_code' => 'This WhatsApp number has already used this promo code.']);
-    checkout(['promo_code' => 'SEKALI', 'contact_phone' => '089999999999'])->assertRedirect();
+    checkout(['promo_code' => 'SEKALI', 'contact_email' => 'ani@example.com', 'contact_phone' => '081234567890'])->assertRedirect();
+
+    // Same email in other letters, or the same number in another format.
+    checkout(['promo_code' => 'SEKALI', 'contact_email' => 'ANI@example.com', 'contact_phone' => ''])
+        ->assertSessionHasErrors(['promo_code' => 'You have already used this promo code.']);
+    checkout(['promo_code' => 'SEKALI', 'contact_email' => 'other@example.com', 'contact_phone' => '+6281234567890'])
+        ->assertSessionHasErrors(['promo_code' => 'You have already used this promo code.']);
+
+    checkout(['promo_code' => 'SEKALI', 'contact_email' => 'budi@example.com', 'contact_phone' => '089999999999'])->assertRedirect();
 });
 
 it('gives a promo use back when the unpaid order expires', function () {
     PromoCode::factory()->create(['code' => 'SATU', 'quota' => 1]);
 
     checkout(['promo_code' => 'SATU'])->assertRedirect();
-    checkout(['promo_code' => 'SATU', 'contact_phone' => '089999999999'])
+    checkout(['promo_code' => 'SATU', 'contact_email' => 'budi@example.com', 'contact_phone' => '089999999999'])
         ->assertSessionHasErrors(['promo_code' => 'This promo code has been fully used.']);
 
     Order::query()->update(['expires_at' => now()->subMinute()]);
     app(ExpireOrders::class)->handle();
 
     expect(PromoCode::query()->sole()->used_count)->toBe(0);
-    checkout(['promo_code' => 'SATU', 'contact_phone' => '089999999999'])->assertRedirect();
+    checkout(['promo_code' => 'SATU', 'contact_email' => 'budi@example.com', 'contact_phone' => '089999999999'])->assertRedirect();
 });
 
 it('always leaves something to pay', function () {

@@ -9,8 +9,8 @@ return [
     // Visitors only learn about storefront routes. The admin route map is
     // sent to signed in admins only, see resources/views/app.blade.php.
     'groups' => [
-        'store' => ['home', 'search', 'locale', 'products.*', 'checkout', 'invoices.*', 'pages.*', 'admin.login', 'admin.login.store'],
-        'admin' => ['home', 'search', 'locale', 'products.*', 'checkout', 'invoices.*', 'pages.*', 'admin.*'],
+        'store' => ['home', 'search', 'locale', 'products.*', 'checkout', 'invoices.*', 'pages.*', 'customer.*', 'admin.login', 'admin.login.store'],
+        'admin' => ['home', 'search', 'locale', 'products.*', 'checkout', 'invoices.*', 'pages.*', 'customer.*', 'admin.*'],
     ],
 
 ];

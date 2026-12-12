@@ -5,13 +5,14 @@ namespace App\Actions\Orders;
 use App\Enums\OrderStatus;
 use App\Exceptions\PriceChangedException;
 use App\Exceptions\PromoCodeException;
-use App\Jobs\SendOrderWhatsApp;
+use App\Models\Customer;
 use App\Models\Denomination;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Payments\Exceptions\PaymentGatewayException;
 use App\Payments\PaymentManager;
+use App\Support\BuyerUpdates;
 use App\Support\InvoiceNumber;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -24,18 +25,18 @@ class CreateOrder
      * Prices and fees are always read from the database here. Whatever the
      * browser showed is only a preview and is never trusted.
      *
-     * @param  array{denomination_id: int|string, payment_method_id: int|string, account: array<string, string>, contact_phone: string, contact_email?: string|null, promo_code?: string|null, expected_total?: int|string|null}  $input
+     * @param  array{denomination_id: int|string, payment_method_id: int|string, account: array<string, string>, contact_email: string, contact_phone?: string|null, promo_code?: string|null, expected_total?: int|string|null}  $input
      *
      * @throws PaymentGatewayException
      * @throws PromoCodeException when the code ran out between the preview and now
      * @throws PriceChangedException when the total went up since the buyer saw it
      */
-    public function handle(Product $product, array $input, ?string $ipAddress = null): Order
+    public function handle(Product $product, array $input, ?string $ipAddress = null, ?Customer $customer = null): Order
     {
         $method = PaymentMethod::query()->active()->findOrFail($input['payment_method_id']);
         $fieldKeys = array_column($product->account_fields->fields(), 'key');
 
-        $order = DB::transaction(function () use ($product, $method, $fieldKeys, $input, $ipAddress) {
+        $order = DB::transaction(function () use ($product, $method, $fieldKeys, $input, $ipAddress, $customer) {
             // Locked and re-read, so flash sale stock and promo quotas hold
             // when many buyers check out at the same moment.
             $denomination = Denomination::query()
@@ -44,7 +45,14 @@ class CreateOrder
                 ->lockForUpdate()
                 ->findOrFail($input['denomination_id']);
 
-            $quote = $this->quote->handle($denomination, $method, $input['promo_code'] ?? null, $input['contact_phone'], lock: true);
+            $quote = $this->quote->handle(
+                $denomination,
+                $method,
+                $input['promo_code'] ?? null,
+                $input['contact_email'],
+                $input['contact_phone'] ?? null,
+                lock: true,
+            );
 
             if (filled($input['expected_total'] ?? null) && $quote->total() > (int) $input['expected_total']) {
                 throw PriceChangedException::make();
@@ -57,6 +65,7 @@ class CreateOrder
             $quote->promo?->increment('used_count');
 
             $order = Order::query()->create([
+                'customer_id' => $customer?->id,
                 'invoice' => InvoiceNumber::generate(),
                 'product_id' => $product->id,
                 'denomination_id' => $denomination->id,
@@ -67,7 +76,7 @@ class CreateOrder
                 'payment_method_name' => $method->name,
                 'promo_code' => $quote->promo?->code,
                 'account_data' => Arr::only($input['account'], $fieldKeys),
-                'contact_phone' => $input['contact_phone'],
+                'contact_phone' => $input['contact_phone'] ?? null,
                 'contact_email' => $input['contact_email'] ?? null,
                 'price' => $quote->price,
                 'discount' => $quote->discount,
@@ -80,6 +89,11 @@ class CreateOrder
                 'ip_address' => $ipAddress,
                 'expires_at' => now()->addMinutes((int) config('store.order_expiry_minutes')),
             ]);
+
+            // Remembered so the next checkout is filled in already.
+            if ($customer !== null && filled($input['contact_phone'] ?? null)) {
+                $customer->update(['phone' => $input['contact_phone']]);
+            }
 
             $order->setRelation('denomination', $denomination);
             $order->log(__('Order created, waiting for payment.'), 'customer', OrderStatus::Pending);
@@ -106,7 +120,7 @@ class CreateOrder
             'expires_at' => $instruction->expiresAt ?? $order->expires_at,
         ]);
 
-        SendOrderWhatsApp::dispatchFor($order, OrderStatus::Pending);
+        BuyerUpdates::send($order, OrderStatus::Pending);
 
         return $order;
     }

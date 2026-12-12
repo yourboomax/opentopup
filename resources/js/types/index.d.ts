@@ -27,6 +27,7 @@ export interface AuthUser {
 export interface SharedProps {
     store: StoreSettings;
     auth: { user: AuthUser | null };
+    customer: { email: string; phone: string | null; name: string } | null;
     flash: { success: string | null; error: string | null };
     locale: string;
     locales: string[];
@@ -131,7 +132,7 @@ export interface Invoice {
     payment_group: PaymentGroup | null;
     gateway: string;
     account: { label: string; value: string }[];
-    contact_phone: string;
+    contact_phone: string | null;
     contact_email: string | null;
     price: number;
     discount: number;

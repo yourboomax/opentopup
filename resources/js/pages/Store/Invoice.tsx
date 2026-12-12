@@ -162,8 +162,8 @@ export default function Invoice({ order, canSimulate }: Props) {
                                 {order.account.map((field) => (
                                     <Row key={field.label} label={field.label} value={field.value} mono />
                                 ))}
-                                <Row label="WhatsApp" value={order.contact_phone} mono />
                                 {order.contact_email && <Row label={t('Email')} value={order.contact_email} />}
+                                {order.contact_phone && <Row label="WhatsApp" value={order.contact_phone} mono />}
                                 <Row label={t('Payment')} value={order.payment_method} />
                             </dl>
                             <dl className="mt-4 space-y-2.5 border-t border-dashed border-slate-200 pt-4 text-sm dark:border-white/10">

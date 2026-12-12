@@ -45,8 +45,8 @@ class PromoCodeException extends RuntimeException
         return new self(__('This promo code needs a purchase of at least :amount.', ['amount' => Money::format($amount)]));
     }
 
-    public static function perPhone(): self
+    public static function perBuyer(): self
     {
-        return new self(__('This WhatsApp number has already used this promo code.'));
+        return new self(__('You have already used this promo code.'));
     }
 }

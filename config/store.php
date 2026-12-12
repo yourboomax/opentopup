@@ -53,6 +53,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Order updates to the buyer
+    |--------------------------------------------------------------------------
+    |
+    | Sent by email (MAIL_* in .env, any SMTP server works) and, when turned
+    | on in config/whatsapp.php, by WhatsApp. "expired" is left out on
+    | purpose: most abandoned checkouts do not want a follow up.
+    |
+    */
+
+    'order_updates' => [
+        'statuses' => ['pending', 'paid', 'completed', 'failed', 'refunded'],
+        'mail' => (bool) env('ORDER_MAIL', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | First admin
     |--------------------------------------------------------------------------
     |

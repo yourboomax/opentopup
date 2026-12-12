@@ -4,8 +4,8 @@ namespace App\Observers;
 
 use App\Actions\Orders\SyncOrderReservations;
 use App\Enums\OrderStatus;
-use App\Jobs\SendOrderWhatsApp;
 use App\Models\Order;
+use App\Support\BuyerUpdates;
 
 class OrderObserver
 {
@@ -14,7 +14,7 @@ class OrderObserver
     /**
      * Every status change, whether from a webhook, the provider, the
      * scheduler or an admin, passes here. A replayed webhook that changes
-     * nothing never fires it, so buyers get each message once and nothing
+     * nothing never fires it, so buyers get each update once and nothing
      * is released twice.
      *
      * "Waiting for payment" is sent by CreateOrder instead, once the payment
@@ -34,6 +34,6 @@ class OrderObserver
             $this->reservations->handle($order, $from, $order->status);
         }
 
-        SendOrderWhatsApp::dispatchFor($order, $order->status);
+        BuyerUpdates::send($order, $order->status);
     }
 }

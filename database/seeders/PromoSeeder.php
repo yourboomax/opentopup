@@ -26,11 +26,11 @@ class PromoSeeder extends Seeder
 
         PromoCode::query()->create([
             'code' => 'HEMAT2K',
-            'description' => 'Potongan Rp 2.000, sekali per nomor',
+            'description' => 'Potongan Rp 2.000, sekali per pembeli',
             'type' => PromoType::Fixed,
             'value' => 2000,
             'min_purchase' => 20000,
-            'per_phone_limit' => 1,
+            'per_buyer_limit' => 1,
             'quota' => 500,
         ]);
 

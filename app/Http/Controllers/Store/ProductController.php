@@ -8,12 +8,13 @@ use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Support\SeoMeta;
 use App\Support\StoreSettings;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProductController extends Controller
 {
-    public function show(string $slug, AccountCheckManager $checks, StoreSettings $settings): Response
+    public function show(Request $request, string $slug, AccountCheckManager $checks, StoreSettings $settings): Response
     {
         $product = Product::query()->active()->whereSlug($slug)->withStorefrontDetails()->firstOrFail();
 
@@ -25,6 +26,8 @@ class ProductController extends Controller
                 'denominations' => $product->denominations->map->forStorefront(),
             ],
             'canCheckAccount' => $checks->supports($product),
+            // IDs the signed in buyer used before on this product, newest first.
+            'savedAccounts' => $request->user('customer')?->savedAccountsFor($product, array_column($product->account_fields->fields(), 'key')) ?? [],
             'paymentMethods' => PaymentMethod::query()->active()->ordered()->forCheckout()->get(),
             'related' => Product::query()->active()->forCards()->relatedTo($product)->ordered()->limit(6)->get(),
         ])->withViewData('meta', new SeoMeta(

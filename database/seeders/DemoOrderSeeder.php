@@ -67,7 +67,9 @@ class DemoOrderSeeder extends Seeder
             'denomination_name' => $denomination->name,
             'payment_method_name' => $method->name,
             'account_data' => $this->account($product),
-            'contact_phone' => '08'.random_int(1100000000, 9999999999),
+            'contact_email' => 'pembeli'.random_int(100, 9999).'@example.com',
+            // Most buyers skip the optional number.
+            'contact_phone' => random_int(0, 2) === 0 ? '08'.random_int(1100000000, 9999999999) : null,
             'price' => $denomination->price,
             'fee' => $fee,
             'total' => $denomination->price + $fee,

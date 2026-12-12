@@ -20,7 +20,7 @@ interface PromoData {
     min_purchase: number;
     quota: number | null;
     used_count: number;
-    per_phone_limit: number | null;
+    per_buyer_limit: number | null;
     product_id: number | null;
     starts_at: string | null;
     ends_at: string | null;
@@ -45,7 +45,7 @@ export default function PromoCodeForm({
         max_discount: promo?.max_discount ?? '',
         min_purchase: promo?.min_purchase ?? 0,
         quota: promo?.quota ?? '',
-        per_phone_limit: promo?.per_phone_limit ?? '',
+        per_buyer_limit: promo?.per_buyer_limit ?? '',
         product_id: promo?.product_id ? String(promo.product_id) : '',
         starts_at: promo?.starts_at ?? '',
         ends_at: promo?.ends_at ?? '',
@@ -185,15 +185,15 @@ export default function PromoCodeForm({
                                 />
                             </Field>
                             <Field
-                                label={t('Uses per WhatsApp number')}
-                                error={form.errors.per_phone_limit}
+                                label={t('Uses per buyer')}
+                                error={form.errors.per_buyer_limit}
                                 hint={t('Empty means unlimited.')}
                             >
                                 <Input
                                     type="number"
                                     min={1}
-                                    value={form.data.per_phone_limit}
-                                    onChange={(e) => form.setData('per_phone_limit', e.target.value)}
+                                    value={form.data.per_buyer_limit}
+                                    onChange={(e) => form.setData('per_buyer_limit', e.target.value)}
                                 />
                             </Field>
                             <Field

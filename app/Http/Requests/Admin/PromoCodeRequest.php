@@ -33,7 +33,7 @@ class PromoCodeRequest extends FormRequest
             'max_discount' => ['nullable', 'integer', 'min:1'],
             'min_purchase' => ['required', 'integer', 'min:0'],
             'quota' => ['nullable', 'integer', 'min:1'],
-            'per_phone_limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'per_buyer_limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'product_id' => ['nullable', 'integer', Rule::exists('products', 'id')],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after:starts_at'],

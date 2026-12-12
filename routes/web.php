@@ -3,7 +3,9 @@
 use App\Enums\StorePage;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Store\AccountCheckController;
+use App\Http\Controllers\Store\AccountController;
 use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Store\CustomerAuthController;
 use App\Http\Controllers\Store\DemoPaymentController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\InvoiceController;
@@ -43,6 +45,19 @@ Route::post('/webhooks/fulfillment/{provider}', FulfillmentWebhookController::cl
     ->where('provider', '[a-z0-9_-]+')
     ->name('webhooks.fulfillment');
 
+// Buyer accounts: sign in with a code sent by email, no password.
+Route::middleware('guest:customer')->group(function () {
+    Route::get('/login', [CustomerAuthController::class, 'create'])->name('customer.login');
+    Route::post('/login/code', [CustomerAuthController::class, 'sendCode'])->middleware('throttle:login-code')->name('customer.login.code');
+    Route::post('/login', [CustomerAuthController::class, 'verify'])->middleware('throttle:login-verify')->name('customer.login.verify');
+    Route::post('/login/restart', [CustomerAuthController::class, 'restart'])->name('customer.login.restart');
+});
+
+Route::middleware('auth:customer')->group(function () {
+    Route::get('/account', AccountController::class)->name('customer.account');
+    Route::post('/logout', [CustomerAuthController::class, 'destroy'])->name('customer.logout');
+});
+
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [AuthController::class, 'create'])->name('admin.login');
     Route::post('/admin/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('admin.login.store');
@@ -50,4 +65,4 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/{page}', PageController::class)->whereIn('page', StorePage::values())->name('pages.show');
 
-Route::post('/admin/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('admin.logout');
+Route::post('/admin/logout', [AuthController::class, 'destroy'])->middleware('auth:web')->name('admin.logout');

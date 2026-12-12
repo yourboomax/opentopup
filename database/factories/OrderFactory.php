@@ -26,7 +26,7 @@ class OrderFactory extends Factory
             'payment_method_name' => fn (array $attributes) => PaymentMethod::query()->find($attributes['payment_method_id'])?->name ?? 'Manual',
             'account_data' => ['user_id' => (string) $this->faker->numberBetween(10000000, 999999999), 'zone_id' => (string) $this->faker->numberBetween(1000, 9999)],
             'contact_phone' => '0812'.$this->faker->numerify('########'),
-            'contact_email' => null,
+            'contact_email' => $this->faker->safeEmail(),
             'price' => fn (array $attributes) => Denomination::query()->find($attributes['denomination_id'])?->price ?? 10000,
             'fee' => 0,
             'total' => fn (array $attributes) => $attributes['price'] + $attributes['fee'],

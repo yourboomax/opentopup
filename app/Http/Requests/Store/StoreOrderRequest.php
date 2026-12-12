@@ -32,7 +32,7 @@ class StoreOrderRequest extends FormRequest
         $account = $this->input('account');
 
         $this->merge([
-            'contact_phone' => preg_replace('/[\s().-]/', '', (string) $this->input('contact_phone')),
+            'contact_phone' => filled($this->input('contact_phone')) ? preg_replace('/[\s().-]/', '', (string) $this->input('contact_phone')) : null,
             'contact_email' => filled($this->input('contact_email')) ? trim((string) $this->input('contact_email')) : null,
             'promo_code' => filled($this->input('promo_code')) ? trim((string) $this->input('promo_code')) : null,
             'account' => is_array($account) ? array_map(fn ($value) => is_string($value) ? trim($value) : $value, $account) : $account,
@@ -63,8 +63,9 @@ class StoreOrderRequest extends FormRequest
             // Only the fields this product asks for are accepted.
             'account' => ['required', 'array:'.implode(',', $keys)],
             ...$fields->rules(),
-            'contact_phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
-            'contact_email' => ['nullable', 'string', 'email:rfc', 'max:120'],
+            // Order updates go to the email. The number is for support only.
+            'contact_email' => ['required', 'string', 'email:rfc', 'max:120'],
+            'contact_phone' => ['nullable', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'promo_code' => ['nullable', 'string', 'max:32'],
             // The total the buyer confirmed. A higher server total stops the order.
             'expected_total' => ['nullable', 'integer', 'min:0'],
@@ -108,7 +109,7 @@ class StoreOrderRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($validator->errors()->hasAny(['denomination_id', 'payment_method_id', 'contact_phone', 'promo_code'])) {
+                if ($validator->errors()->hasAny(['denomination_id', 'payment_method_id', 'contact_email', 'contact_phone', 'promo_code'])) {
                     return;
                 }
 
@@ -116,7 +117,13 @@ class StoreOrderRequest extends FormRequest
                 $method = PaymentMethod::query()->findOrFail($this->integer('payment_method_id'));
 
                 try {
-                    $quote = app(QuoteOrder::class)->handle($denomination, $method, $this->input('promo_code'), $this->input('contact_phone'));
+                    $quote = app(QuoteOrder::class)->handle(
+                        $denomination,
+                        $method,
+                        $this->input('promo_code'),
+                        $this->input('contact_email'),
+                        $this->input('contact_phone'),
+                    );
                 } catch (PromoCodeException $e) {
                     $validator->errors()->add('promo_code', $e->getMessage());
 

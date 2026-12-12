@@ -23,7 +23,7 @@ interface Props {
         denomination_name: string;
         payment_method_name: string;
         account_data: Record<string, string>;
-        contact_phone: string;
+        contact_phone: string | null;
         contact_email: string | null;
         price: number;
         discount: number;
@@ -142,10 +142,12 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                                     {value}
                                 </Detail>
                             ))}
-                            <Detail label={t('WhatsApp')} mono copy={order.contact_phone}>
-                                {order.contact_phone}
+                            <Detail label={t('Email')} copy={order.contact_email ?? undefined}>
+                                {order.contact_email ?? t('Not given')}
                             </Detail>
-                            <Detail label={t('Email')}>{order.contact_email ?? t('Not given')}</Detail>
+                            <Detail label={t('WhatsApp')} mono copy={order.contact_phone ?? undefined}>
+                                {order.contact_phone ?? t('Not given')}
+                            </Detail>
                             <Detail label={t('Payment')}>
                                 {order.payment_method_name}{' '}
                                 <span className="text-slate-400">{t('via :gateway', { gateway: order.gateway })}</span>

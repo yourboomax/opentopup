@@ -43,7 +43,7 @@ class PromoCodeController extends Controller
         return Inertia::render('Admin/PromoCodes/Form', [
             ...$this->formOptions(),
             'promo' => [
-                ...$promoCode->only(['id', 'code', 'description', 'value', 'max_discount', 'min_purchase', 'quota', 'used_count', 'per_phone_limit', 'product_id', 'is_active']),
+                ...$promoCode->only(['id', 'code', 'description', 'value', 'max_discount', 'min_purchase', 'quota', 'used_count', 'per_buyer_limit', 'product_id', 'is_active']),
                 'type' => $promoCode->type->value,
                 // datetime-local inputs want the store's local time without an offset.
                 'starts_at' => $promoCode->starts_at?->format('Y-m-d\TH:i'),

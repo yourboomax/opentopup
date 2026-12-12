@@ -152,7 +152,7 @@ it('completes a demo order end to end', function () {
     expect($order->status)->toBe(OrderStatus::Completed)
         ->and($order->serial_number)->not->toBeEmpty()
         ->and($order->paid_at)->not->toBeNull()
-        ->and($order->events()->pluck('status')->filter()->map->value->all())
+        ->and($order->events()->pluck('status')->filter()->map->value->values()->all())
         ->toBe(['completed', 'processing', 'paid', 'pending']);
 });
 
