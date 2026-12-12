@@ -28,7 +28,15 @@ interface MethodData {
     sort_order: number;
 }
 
-export default function PaymentMethodForm({ method, groups, gateways }: { method?: MethodData; groups: Option[]; gateways: Option[] }) {
+export default function PaymentMethodForm({
+    method,
+    groups,
+    gateways,
+}: {
+    method?: MethodData;
+    groups: Option[];
+    gateways: Option[];
+}) {
     const form = useForm({
         name: method?.name ?? '',
         code: method?.code ?? '',
@@ -79,10 +87,22 @@ export default function PaymentMethodForm({ method, groups, gateways }: { method
                     <Panel title="Method">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Name" error={form.errors.name}>
-                                <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} placeholder="BCA Virtual Account" />
+                                <Input
+                                    value={form.data.name}
+                                    onChange={(e) => form.setData('name', e.target.value)}
+                                    placeholder="BCA Virtual Account"
+                                />
                             </Field>
-                            <Field label="Code" error={form.errors.code} hint="Unique, leave empty to build it from the name.">
-                                <Input value={form.data.code} onChange={(e) => form.setData('code', e.target.value)} className="font-mono" />
+                            <Field
+                                label="Code"
+                                error={form.errors.code}
+                                hint="Unique, leave empty to build it from the name."
+                            >
+                                <Input
+                                    value={form.data.code}
+                                    onChange={(e) => form.setData('code', e.target.value)}
+                                    className="font-mono"
+                                />
                             </Field>
                             <Field label="Group" error={form.errors.group}>
                                 <Select value={form.data.group} onChange={(e) => form.setData('group', e.target.value)}>
@@ -94,7 +114,10 @@ export default function PaymentMethodForm({ method, groups, gateways }: { method
                                 </Select>
                             </Field>
                             <Field label="Gateway" error={form.errors.gateway}>
-                                <Select value={form.data.gateway} onChange={(e) => form.setData('gateway', e.target.value)}>
+                                <Select
+                                    value={form.data.gateway}
+                                    onChange={(e) => form.setData('gateway', e.target.value)}
+                                >
                                     {gateways.map((gateway) => (
                                         <option key={gateway.value} value={gateway.value}>
                                             {gateway.label}
@@ -103,8 +126,17 @@ export default function PaymentMethodForm({ method, groups, gateways }: { method
                                 </Select>
                             </Field>
                             {!manual && (
-                                <Field label="Gateway channel code" error={form.errors.gateway_code} hint="For example BRIVA on Tripay, bca_va on Midtrans, BC on Duitku." className="sm:col-span-2">
-                                    <Input value={form.data.gateway_code} onChange={(e) => form.setData('gateway_code', e.target.value)} className="font-mono" />
+                                <Field
+                                    label="Gateway channel code"
+                                    error={form.errors.gateway_code}
+                                    hint="For example BRIVA on Tripay, bca_va on Midtrans, BC on Duitku."
+                                    className="sm:col-span-2"
+                                >
+                                    <Input
+                                        value={form.data.gateway_code}
+                                        onChange={(e) => form.setData('gateway_code', e.target.value)}
+                                        className="font-mono"
+                                    />
                                 </Field>
                             )}
                         </div>
@@ -113,14 +145,37 @@ export default function PaymentMethodForm({ method, groups, gateways }: { method
                     {manual && (
                         <Panel title="Where buyers send money">
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <Field label={form.data.group === 'qris' ? 'Static QRIS payload' : 'Account number'} error={form.errors.account_number} hint={form.data.group === 'qris' ? 'The text inside your QRIS, starts with 000201. Empty shows a demo code.' : undefined}>
-                                    <Input value={form.data.account_number} onChange={(e) => form.setData('account_number', e.target.value)} className="font-mono" />
+                                <Field
+                                    label={form.data.group === 'qris' ? 'Static QRIS payload' : 'Account number'}
+                                    error={form.errors.account_number}
+                                    hint={
+                                        form.data.group === 'qris'
+                                            ? 'The text inside your QRIS, starts with 000201. Empty shows a demo code.'
+                                            : undefined
+                                    }
+                                >
+                                    <Input
+                                        value={form.data.account_number}
+                                        onChange={(e) => form.setData('account_number', e.target.value)}
+                                        className="font-mono"
+                                    />
                                 </Field>
                                 <Field label="Account holder" error={form.errors.account_name}>
-                                    <Input value={form.data.account_name} onChange={(e) => form.setData('account_name', e.target.value)} />
+                                    <Input
+                                        value={form.data.account_name}
+                                        onChange={(e) => form.setData('account_name', e.target.value)}
+                                    />
                                 </Field>
-                                <Field label="Payment steps" error={form.errors.instructions} hint="One step per line. Empty uses sensible defaults." className="sm:col-span-2">
-                                    <Textarea value={form.data.instructions} onChange={(e) => form.setData('instructions', e.target.value)} />
+                                <Field
+                                    label="Payment steps"
+                                    error={form.errors.instructions}
+                                    hint="One step per line. Empty uses sensible defaults."
+                                    className="sm:col-span-2"
+                                >
+                                    <Textarea
+                                        value={form.data.instructions}
+                                        onChange={(e) => form.setData('instructions', e.target.value)}
+                                    />
                                 </Field>
                             </div>
                         </Panel>
@@ -129,20 +184,56 @@ export default function PaymentMethodForm({ method, groups, gateways }: { method
                     <Panel title="Fees and limits">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Flat fee (Rp)" error={form.errors.fee_flat}>
-                                <Input type="number" min={0} value={form.data.fee_flat} onChange={(e) => form.setData('fee_flat', Number(e.target.value))} />
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    value={form.data.fee_flat}
+                                    onChange={(e) => form.setData('fee_flat', Number(e.target.value))}
+                                />
                             </Field>
                             <Field label="Percentage fee (%)" error={form.errors.fee_percent}>
-                                <Input type="number" min={0} max={100} step="0.01" value={form.data.fee_percent} onChange={(e) => form.setData('fee_percent', Number(e.target.value))} />
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    step="0.01"
+                                    value={form.data.fee_percent}
+                                    onChange={(e) => form.setData('fee_percent', Number(e.target.value))}
+                                />
                             </Field>
                             <Field label="Minimum amount (Rp)" error={form.errors.min_amount}>
-                                <Input type="number" min={0} value={form.data.min_amount} onChange={(e) => form.setData('min_amount', Number(e.target.value))} />
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    value={form.data.min_amount}
+                                    onChange={(e) => form.setData('min_amount', Number(e.target.value))}
+                                />
                             </Field>
-                            <Field label="Maximum amount (Rp)" error={form.errors.max_amount} hint="Empty means no limit.">
-                                <Input type="number" min={0} value={form.data.max_amount} onChange={(e) => form.setData('max_amount', e.target.value === '' ? '' : Number(e.target.value))} />
+                            <Field
+                                label="Maximum amount (Rp)"
+                                error={form.errors.max_amount}
+                                hint="Empty means no limit."
+                            >
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    value={form.data.max_amount}
+                                    onChange={(e) =>
+                                        form.setData('max_amount', e.target.value === '' ? '' : Number(e.target.value))
+                                    }
+                                />
                             </Field>
                         </div>
                         <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300">
-                            Example: an order of Rp 100.000 pays {rupiah(100000 + feeFor({ fee_flat: form.data.fee_flat, fee_percent: form.data.fee_percent }, 100000))}.
+                            Example: an order of Rp 100.000 pays{' '}
+                            {rupiah(
+                                100000 +
+                                    feeFor(
+                                        { fee_flat: form.data.fee_flat, fee_percent: form.data.fee_percent },
+                                        100000,
+                                    ),
+                            )}
+                            .
                         </p>
                     </Panel>
                 </div>
@@ -160,9 +251,19 @@ export default function PaymentMethodForm({ method, groups, gateways }: { method
                     </Panel>
                     <Panel title="Visibility">
                         <div className="space-y-4">
-                            <Switch checked={form.data.is_active} onChange={(value) => form.setData('is_active', value)} label="Active" description="Shown on the checkout page." />
+                            <Switch
+                                checked={form.data.is_active}
+                                onChange={(value) => form.setData('is_active', value)}
+                                label="Active"
+                                description="Shown on the checkout page."
+                            />
                             <Field label="Sort order" error={form.errors.sort_order}>
-                                <Input type="number" min={0} value={form.data.sort_order} onChange={(e) => form.setData('sort_order', Number(e.target.value))} />
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    value={form.data.sort_order}
+                                    onChange={(e) => form.setData('sort_order', Number(e.target.value))}
+                                />
                             </Field>
                         </div>
                     </Panel>

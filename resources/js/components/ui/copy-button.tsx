@@ -26,7 +26,12 @@ export function CopyButton({ value }: { value: string }) {
             className="grid size-8 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-white hover:text-brand-600 dark:hover:bg-white/10"
         >
             <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={copied ? 'done' : 'copy'} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }}>
+                <motion.span
+                    key={copied ? 'done' : 'copy'}
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.5, opacity: 0 }}
+                >
                     {copied ? <Check className="size-4 text-emerald-500" /> : <Copy className="size-4" />}
                 </motion.span>
             </AnimatePresence>

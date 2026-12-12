@@ -27,7 +27,7 @@ export default function Lookup() {
                 <motion.div
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/50 ring-1 ring-slate-200/80 sm:p-8 dark:bg-white/[0.03] dark:shadow-none dark:ring-white/10"
+                    className="rounded-3xl bg-white p-6 shadow-xl ring-1 shadow-slate-200/50 ring-slate-200/80 sm:p-8 dark:bg-white/[0.03] dark:shadow-none dark:ring-white/10"
                 >
                     <motion.div
                         initial={{ scale: 0.6, rotate: -12 }}
@@ -69,7 +69,12 @@ export default function Lookup() {
                     </Tip>
                     {store.support_whatsapp && (
                         <Tip icon={<MessageCircle className="size-5" />} title={t('Lost your invoice?')}>
-                            <a href={`https://wa.me/${store.support_whatsapp}`} target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                            <a
+                                href={`https://wa.me/${store.support_whatsapp}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                            >
                                 {t('Message our support')}
                             </a>
                         </Tip>

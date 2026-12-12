@@ -46,47 +46,95 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
     return (
         <>
             <Head title="Settings" />
-            <PageHeader title="Settings" description="Name, logo, colors and contact details. Changes go live right away." />
+            <PageHeader
+                title="Settings"
+                description="Name, logo, colors and contact details. Changes go live right away."
+            />
 
             <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="space-y-6">
                     <Panel title="Brand">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Store name" error={form.errors.site_name}>
-                                <Input value={form.data.site_name} onChange={(e) => form.setData('site_name', e.target.value)} />
+                                <Input
+                                    value={form.data.site_name}
+                                    onChange={(e) => form.setData('site_name', e.target.value)}
+                                />
                             </Field>
                             <Field label="Tagline" error={form.errors.tagline}>
-                                <Input value={form.data.tagline} onChange={(e) => form.setData('tagline', e.target.value)} />
+                                <Input
+                                    value={form.data.tagline}
+                                    onChange={(e) => form.setData('tagline', e.target.value)}
+                                />
                             </Field>
-                            <ColorField label="Primary color" value={form.data.primary_color} error={form.errors.primary_color} onChange={(value) => form.setData('primary_color', value)} />
-                            <ColorField label="Accent color" value={form.data.accent_color} error={form.errors.accent_color} onChange={(value) => form.setData('accent_color', value)} />
+                            <ColorField
+                                label="Primary color"
+                                value={form.data.primary_color}
+                                error={form.errors.primary_color}
+                                onChange={(value) => form.setData('primary_color', value)}
+                            />
+                            <ColorField
+                                label="Accent color"
+                                value={form.data.accent_color}
+                                error={form.errors.accent_color}
+                                onChange={(value) => form.setData('accent_color', value)}
+                            />
                         </div>
                     </Panel>
 
                     <Panel title="Contact">
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="WhatsApp" error={form.errors.support_whatsapp} hint="International format, for example 6281234567890.">
-                                <Input value={form.data.support_whatsapp} onChange={(e) => form.setData('support_whatsapp', e.target.value)} />
+                            <Field
+                                label="WhatsApp"
+                                error={form.errors.support_whatsapp}
+                                hint="International format, for example 6281234567890."
+                            >
+                                <Input
+                                    value={form.data.support_whatsapp}
+                                    onChange={(e) => form.setData('support_whatsapp', e.target.value)}
+                                />
                             </Field>
                             <Field label="Support email" error={form.errors.support_email}>
-                                <Input type="email" value={form.data.support_email} onChange={(e) => form.setData('support_email', e.target.value)} />
+                                <Input
+                                    type="email"
+                                    value={form.data.support_email}
+                                    onChange={(e) => form.setData('support_email', e.target.value)}
+                                />
                             </Field>
                             <Field label="Instagram username" error={form.errors.instagram}>
-                                <Input value={form.data.instagram} onChange={(e) => form.setData('instagram', e.target.value)} />
+                                <Input
+                                    value={form.data.instagram}
+                                    onChange={(e) => form.setData('instagram', e.target.value)}
+                                />
                             </Field>
                             <Field label="TikTok username" error={form.errors.tiktok}>
-                                <Input value={form.data.tiktok} onChange={(e) => form.setData('tiktok', e.target.value)} />
+                                <Input
+                                    value={form.data.tiktok}
+                                    onChange={(e) => form.setData('tiktok', e.target.value)}
+                                />
                             </Field>
                         </div>
                     </Panel>
 
                     <Panel title="Messages">
                         <div className="space-y-4">
-                            <Field label="Announcement bar" error={form.errors.announcement} hint="Shown above the header on every page. Empty hides it.">
-                                <Input value={form.data.announcement} onChange={(e) => form.setData('announcement', e.target.value)} maxLength={200} />
+                            <Field
+                                label="Announcement bar"
+                                error={form.errors.announcement}
+                                hint="Shown above the header on every page. Empty hides it."
+                            >
+                                <Input
+                                    value={form.data.announcement}
+                                    onChange={(e) => form.setData('announcement', e.target.value)}
+                                    maxLength={200}
+                                />
                             </Field>
                             <Field label="Footer text" error={form.errors.footer_note}>
-                                <Textarea value={form.data.footer_note} onChange={(e) => form.setData('footer_note', e.target.value)} maxLength={300} />
+                                <Textarea
+                                    value={form.data.footer_note}
+                                    onChange={(e) => form.setData('footer_note', e.target.value)}
+                                    maxLength={300}
+                                />
                             </Field>
                         </div>
                     </Panel>
@@ -102,12 +150,16 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                             onChange={(file) => form.setData('logo', file)}
                             onRemove={() => form.setData('remove_logo', true)}
                         />
-                        <p className="mt-3 text-xs text-slate-500">Without a logo the store name is shown next to a generated mark.</p>
+                        <p className="mt-3 text-xs text-slate-500">
+                            Without a logo the store name is shown next to a generated mark.
+                        </p>
                     </Panel>
                     <Panel title="Preview">
                         <div
                             className="rounded-2xl p-5 text-white"
-                            style={{ background: `linear-gradient(135deg, ${form.data.primary_color}, ${form.data.accent_color})` }}
+                            style={{
+                                background: `linear-gradient(135deg, ${form.data.primary_color}, ${form.data.accent_color})`,
+                            }}
                         >
                             <div className="flex items-center gap-2 font-extrabold">
                                 <span className="grid size-8 place-items-center rounded-lg bg-white/20">
@@ -116,7 +168,10 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
                                 {form.data.site_name}
                             </div>
                             <p className="mt-3 text-sm opacity-90">{form.data.tagline}</p>
-                            <span className="mt-4 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-bold" style={{ color: form.data.primary_color }}>
+                            <span
+                                className="mt-4 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-bold"
+                                style={{ color: form.data.primary_color }}
+                            >
                                 Top up
                             </span>
                         </div>
@@ -132,11 +187,26 @@ export default function SettingsPage({ settings }: { settings: Settings }) {
 
 SettingsPage.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
-function ColorField({ label, value, error, onChange }: { label: string; value: string; error?: string; onChange: (value: string) => void }) {
+function ColorField({
+    label,
+    value,
+    error,
+    onChange,
+}: {
+    label: string;
+    value: string;
+    error?: string;
+    onChange: (value: string) => void;
+}) {
     return (
         <Field label={label} error={error}>
             <div className="flex gap-2">
-                <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-14 cursor-pointer rounded-xl border-0 bg-transparent" />
+                <input
+                    type="color"
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    className="h-11 w-14 cursor-pointer rounded-xl border-0 bg-transparent"
+                />
                 <Input value={value} onChange={(e) => onChange(e.target.value)} className="font-mono" maxLength={7} />
             </div>
         </Field>

@@ -7,7 +7,15 @@ type CoverProduct = Pick<ProductCard, 'name' | 'image_url' | 'accent_color'>;
  * Product art, or a generated cover in the product's accent color when no
  * image was uploaded. New products look finished from the first minute.
  */
-export function ProductCover({ product, className, compact = false }: { product: CoverProduct; className?: string; compact?: boolean }) {
+export function ProductCover({
+    product,
+    className,
+    compact = false,
+}: {
+    product: CoverProduct;
+    className?: string;
+    compact?: boolean;
+}) {
     if (product.image_url) {
         return (
             <img

@@ -17,7 +17,19 @@ import type {
 } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BadgeCheck, Check, ChevronDown, ChevronRight, Headphones, Info, Lock, ShieldCheck, ShoppingCart, UserSearch, Zap } from 'lucide-react';
+import {
+    BadgeCheck,
+    Check,
+    ChevronDown,
+    ChevronRight,
+    Headphones,
+    Info,
+    Lock,
+    ShieldCheck,
+    ShoppingCart,
+    UserSearch,
+    Zap,
+} from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface ProductDetail {
@@ -49,9 +61,7 @@ interface CheckoutForm {
 }
 
 type AccountCheck =
-    | { state: 'idle' | 'loading' }
-    | { state: 'found'; nickname: string }
-    | { state: 'missing'; message: string };
+    { state: 'idle' | 'loading' } | { state: 'found'; nickname: string } | { state: 'missing'; message: string };
 
 const GROUP_ORDER: PaymentGroup[] = ['qris', 'ewallet', 'virtual_account', 'bank_transfer', 'retail'];
 
@@ -502,18 +512,29 @@ function AccountChecker({
         try {
             const response = await fetch(route('products.check-account', { slug }), {
                 method: 'POST',
-                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': xsrfToken(),
+                },
                 body: JSON.stringify({ account }),
             });
             const body = await response.json();
 
             if (response.status === 422) {
-                onInvalid(Object.fromEntries(Object.entries(body.errors as Record<string, string[]>).map(([key, value]) => [key, value[0]])));
+                onInvalid(
+                    Object.fromEntries(
+                        Object.entries(body.errors as Record<string, string[]>).map(([key, value]) => [key, value[0]]),
+                    ),
+                );
                 onCheck({ state: 'idle' });
             } else if (response.ok && body.found) {
                 onCheck({ state: 'found', nickname: body.nickname });
             } else {
-                onCheck({ state: 'missing', message: body.message ?? t('Too many attempts. Please wait a minute and try again.') });
+                onCheck({
+                    state: 'missing',
+                    message: body.message ?? t('Too many attempts. Please wait a minute and try again.'),
+                });
             }
         } catch {
             onCheck({ state: 'missing', message: t('Could not reach the server. Try again.') });

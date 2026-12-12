@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Security problems go through SECURITY.md, not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /topup/...
+        2. Pick ...
+        3. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run it
+      options:
+        - php artisan serve
+        - XAMPP or another local Apache
+        - Shared hosting
+        - VPS or Docker
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: PHP 8.2, MySQL 8, Node 22, browser
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: storage/logs/laravel.log or the browser console. Remove any API keys first.
+      render: shell

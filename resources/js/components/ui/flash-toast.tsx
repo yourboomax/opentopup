@@ -38,7 +38,7 @@ export function FlashToast() {
     }, [flash]);
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-auto sm:top-20 sm:items-end sm:pr-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 sm:top-20 sm:bottom-auto sm:items-end sm:pr-6">
             <AnimatePresence>
                 {toasts.map((toast) => (
                     <motion.div

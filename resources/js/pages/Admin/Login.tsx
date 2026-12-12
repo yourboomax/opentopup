@@ -22,7 +22,11 @@ export default function Login() {
             <Head title="Sign in" />
             <div className="absolute top-1/4 left-1/2 h-96 w-[720px] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[120px]" />
 
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="relative w-full max-w-sm">
+            <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="relative w-full max-w-sm"
+            >
                 <Link href={route('home')} className="mb-8 flex justify-center">
                     <Logo store={store} />
                 </Link>
@@ -31,7 +35,9 @@ export default function Login() {
                         <LockKeyhole className="size-5" />
                     </div>
                     <h1 className="mt-4 text-xl font-extrabold tracking-tight">Admin sign in</h1>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage orders, products and payments.</p>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Manage orders, products and payments.
+                    </p>
 
                     <form onSubmit={submit} className="mt-6 space-y-4">
                         <Field label="Email" htmlFor="email" error={form.errors.email}>
@@ -70,9 +76,7 @@ export default function Login() {
                     </form>
                 </div>
                 {demo && (
-                    <p className="mt-4 text-center text-xs text-slate-500">
-                        Demo login: admin@example.com / password
-                    </p>
+                    <p className="mt-4 text-center text-xs text-slate-500">Demo login: admin@example.com / password</p>
                 )}
             </motion.div>
         </div>

@@ -43,7 +43,11 @@ export default function BannersIndex({ banners, themes }: { banners: BannerRow[]
                     <Panel key={banner.id}>
                         <div className="flex gap-4">
                             <div className="grid h-24 w-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-100 dark:bg-white/5">
-                                {banner.image_url ? <img src={banner.image_url} alt="" className="size-full object-cover" /> : <ImageOff className="size-5 text-slate-400" />}
+                                {banner.image_url ? (
+                                    <img src={banner.image_url} alt="" className="size-full object-cover" />
+                                ) : (
+                                    <ImageOff className="size-5 text-slate-400" />
+                                )}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className="font-semibold">{banner.title}</p>
@@ -61,7 +65,11 @@ export default function BannersIndex({ banners, themes }: { banners: BannerRow[]
                                 <ConfirmDelete
                                     title="Delete this banner?"
                                     description={banner.title}
-                                    onConfirm={() => router.delete(route('admin.banners.destroy', { banner: banner.id }), { preserveScroll: true })}
+                                    onConfirm={() =>
+                                        router.delete(route('admin.banners.destroy', { banner: banner.id }), {
+                                            preserveScroll: true,
+                                        })
+                                    }
                                 >
                                     {(open) => (
                                         <IconButton label="Delete" onClick={open} danger>
@@ -88,7 +96,17 @@ export default function BannersIndex({ banners, themes }: { banners: BannerRow[]
 
 BannersIndex.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
-function BannerModal({ banner, themes, open, onClose }: { banner: BannerRow | null; themes: Option[]; open: boolean; onClose: () => void }) {
+function BannerModal({
+    banner,
+    themes,
+    open,
+    onClose,
+}: {
+    banner: BannerRow | null;
+    themes: Option[];
+    open: boolean;
+    onClose: () => void;
+}) {
     const form = useForm({
         title: banner?.title ?? '',
         subtitle: banner?.subtitle ?? '',
@@ -123,10 +141,22 @@ function BannerModal({ banner, themes, open, onClose }: { banner: BannerRow | nu
                     <Input value={form.data.subtitle} onChange={(e) => form.setData('subtitle', e.target.value)} />
                 </Field>
                 <Field label="Button label" error={form.errors.cta_label}>
-                    <Input value={form.data.cta_label} onChange={(e) => form.setData('cta_label', e.target.value)} placeholder="Top up now" />
+                    <Input
+                        value={form.data.cta_label}
+                        onChange={(e) => form.setData('cta_label', e.target.value)}
+                        placeholder="Top up now"
+                    />
                 </Field>
-                <Field label="Link" error={form.errors.link_url} hint="A store path like topup/valorant or a full https link.">
-                    <Input value={form.data.link_url} onChange={(e) => form.setData('link_url', e.target.value)} className="font-mono" />
+                <Field
+                    label="Link"
+                    error={form.errors.link_url}
+                    hint="A store path like topup/valorant or a full https link."
+                >
+                    <Input
+                        value={form.data.link_url}
+                        onChange={(e) => form.setData('link_url', e.target.value)}
+                        className="font-mono"
+                    />
                 </Field>
                 <Field label="Color theme" error={form.errors.theme}>
                     <Select value={form.data.theme} onChange={(e) => form.setData('theme', e.target.value)}>
@@ -138,7 +168,12 @@ function BannerModal({ banner, themes, open, onClose }: { banner: BannerRow | nu
                     </Select>
                 </Field>
                 <Field label="Sort order" error={form.errors.sort_order}>
-                    <Input type="number" min={0} value={form.data.sort_order} onChange={(e) => form.setData('sort_order', Number(e.target.value))} />
+                    <Input
+                        type="number"
+                        min={0}
+                        value={form.data.sort_order}
+                        onChange={(e) => form.setData('sort_order', Number(e.target.value))}
+                    />
                 </Field>
                 <ImageInput
                     label="Artwork"
@@ -148,7 +183,11 @@ function BannerModal({ banner, themes, open, onClose }: { banner: BannerRow | nu
                     onRemove={() => form.setData('remove_image', true)}
                 />
                 <div className="self-end pb-2">
-                    <Switch checked={form.data.is_active} onChange={(value) => form.setData('is_active', value)} label="Active" />
+                    <Switch
+                        checked={form.data.is_active}
+                        onChange={(value) => form.setData('is_active', value)}
+                        label="Active"
+                    />
                 </div>
                 <div className="flex justify-end gap-3 sm:col-span-2">
                     <Button type="button" variant="secondary" onClick={onClose}>

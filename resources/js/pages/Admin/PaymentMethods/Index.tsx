@@ -21,7 +21,13 @@ interface MethodRow {
     is_active: boolean;
 }
 
-export default function PaymentMethodsIndex({ methods, gateways }: { methods: MethodRow[]; gateways: Record<string, string> }) {
+export default function PaymentMethodsIndex({
+    methods,
+    gateways,
+}: {
+    methods: MethodRow[];
+    gateways: Record<string, string>;
+}) {
     return (
         <>
             <Head title="Payment methods" />
@@ -62,24 +68,45 @@ export default function PaymentMethodsIndex({ methods, gateways }: { methods: Me
                                     </div>
                                 </td>
                                 <td>
-                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold dark:bg-white/5">{gateways[method.gateway] ?? method.gateway}</span>
-                                    {method.gateway_code && <span className="ml-2 font-mono text-xs text-slate-500">{method.gateway_code}</span>}
+                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold dark:bg-white/5">
+                                        {gateways[method.gateway] ?? method.gateway}
+                                    </span>
+                                    {method.gateway_code && (
+                                        <span className="ml-2 font-mono text-xs text-slate-500">
+                                            {method.gateway_code}
+                                        </span>
+                                    )}
                                 </td>
                                 <td className="text-slate-600 tabular-nums dark:text-slate-300">
-                                    {[method.fee_flat > 0 && rupiah(method.fee_flat), method.fee_percent > 0 && `${method.fee_percent}%`].filter(Boolean).join(' + ') || 'Free'}
+                                    {[
+                                        method.fee_flat > 0 && rupiah(method.fee_flat),
+                                        method.fee_percent > 0 && `${method.fee_percent}%`,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' + ') || 'Free'}
                                 </td>
                                 <td>
                                     <ActiveDot active={method.is_active} />
                                 </td>
                                 <td>
                                     <div className="flex justify-end gap-1">
-                                        <IconButton label="Edit" href={route('admin.payment-methods.edit', { payment_method: method.id })}>
+                                        <IconButton
+                                            label="Edit"
+                                            href={route('admin.payment-methods.edit', { payment_method: method.id })}
+                                        >
                                             <Pencil className="size-4" />
                                         </IconButton>
                                         <ConfirmDelete
                                             title={`Delete ${method.name}?`}
                                             description="Past orders keep the method name. Switching it off is usually enough."
-                                            onConfirm={() => router.delete(route('admin.payment-methods.destroy', { payment_method: method.id }), { preserveScroll: true })}
+                                            onConfirm={() =>
+                                                router.delete(
+                                                    route('admin.payment-methods.destroy', {
+                                                        payment_method: method.id,
+                                                    }),
+                                                    { preserveScroll: true },
+                                                )
+                                            }
                                         >
                                             {(open) => (
                                                 <IconButton label="Delete" onClick={open} danger>
