@@ -7,8 +7,8 @@
         "build": "vite build",
         "dev": "vite",
         "types": "tsc --noEmit",
-        "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format": "prettier --write . \"!storage/**\"",
+        "format:check": "prettier --check . \"!storage/**\""
     },
     "dependencies": {
         "@fontsource-variable/jetbrains-mono": "^5.3.1",

@@ -2,4 +2,7 @@
 # files that tools write, so nobody formats them by hand.
 package-lock.json
 /bootstrap/cache
+# The npm scripts also pass "!storage/**". An ignore entry alone still lets
+# Prettier walk into storage/, and under XAMPP Apache creates folders there
+# that the terminal user cannot read, which fails the check.
 /storage
