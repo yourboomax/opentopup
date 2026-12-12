@@ -1,0 +1,68 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Brand
+    |--------------------------------------------------------------------------
+    |
+    | The one place to rename the store. These values seed the "settings"
+    | table on install. After that the admin panel (Settings page) wins, so
+    | a store owner can rebrand without touching code or redeploying.
+    |
+    */
+
+    'brand' => [
+        'name' => env('APP_NAME', 'OpenTopup'),
+        'tagline' => env('STORE_TAGLINE', 'Top up games, pulsa and e-wallets in seconds'),
+        'primary_color' => env('STORE_PRIMARY_COLOR', '#2563eb'),
+        'accent_color' => env('STORE_ACCENT_COLOR', '#f97316'),
+        'support_email' => env('STORE_SUPPORT_EMAIL', 'support@example.com'),
+        'support_whatsapp' => env('STORE_SUPPORT_WHATSAPP', '6281234567890'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Orders
+    |--------------------------------------------------------------------------
+    */
+
+    'invoice_prefix' => env('STORE_INVOICE_PREFIX', 'OT'),
+
+    // Unpaid orders are expired after this many minutes so stock and
+    // gateway references do not pile up.
+    'order_expiry_minutes' => (int) env('STORE_ORDER_EXPIRY_MINUTES', 60),
+
+    'currency' => 'IDR',
+
+    'locales' => ['id', 'en'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo mode
+    |--------------------------------------------------------------------------
+    |
+    | Shows a "Simulate payment" button on invoices paid with the manual
+    | driver, so the whole flow can be tried without a real gateway. Anyone
+    | can press that button, so this must stay off in production.
+    |
+    */
+
+    'demo_mode' => (bool) env('STORE_DEMO_MODE', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rate limits (requests per minute, per IP)
+    |--------------------------------------------------------------------------
+    */
+
+    'rate_limits' => [
+        'checkout' => (int) env('STORE_RATE_LIMIT_CHECKOUT', 6),
+        'lookup' => (int) env('STORE_RATE_LIMIT_LOOKUP', 10),
+        'invoice' => (int) env('STORE_RATE_LIMIT_INVOICE', 60),
+        'search' => (int) env('STORE_RATE_LIMIT_SEARCH', 60),
+        'webhook' => (int) env('STORE_RATE_LIMIT_WEBHOOK', 120),
+    ],
+
+];
