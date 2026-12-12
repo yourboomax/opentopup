@@ -348,7 +348,7 @@ Ideas and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Demo covers** in `public/images/demo/covers` are designed for this project (gradient, layout and type). Each one shows the official logo or app icon of its product, taken from the Omnisaku catalog and Wikimedia Commons. Those logos are trademarks of their owners and are included only to make the demo recognizable. Replace them before going live.
 - **Product and brand names and logos** such as Mobile Legends, Free Fire, Valorant, Telkomsel, DANA, GoPay or Netflix are trademarks of their respective owners. They label demo products only and do not imply endorsement.
 - **Catalog images** loaded through `omnisaku:sync` are served from Omnisaku and belong to their owners. They are not part of this repository. Replace them with artwork you have the rights to before going live.
-- **Plus Jakarta Sans** is licensed under the SIL Open Font License and **Lucide** icons under the ISC license.
+- **Plus Jakarta Sans**, **Oxanium** and **JetBrains Mono** are licensed under the SIL Open Font License and **Lucide** icons under the ISC license.
 
 ## Contributing
 

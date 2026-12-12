@@ -39,7 +39,7 @@ export default function Error({ status, store }: Props) {
                     animate={{ opacity: 1, y: 0 }}
                     className="relative text-center"
                 >
-                    <p className="bg-gradient-to-br from-brand-500 to-accent-500 bg-clip-text text-8xl font-black tracking-tighter text-transparent sm:text-9xl">
+                    <p className="bg-gradient-to-br from-brand-500 to-accent-500 bg-clip-text font-display text-8xl font-black tracking-tighter text-transparent sm:text-9xl">
                         {status}
                     </p>
                     <h1 className="mt-4 text-2xl font-extrabold tracking-tight">{title}</h1>

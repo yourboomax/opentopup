@@ -12,7 +12,7 @@ export function Logo({ store, className }: { store: StoreSettings; className?: s
             <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-lg shadow-brand-500/30">
                 <Zap className="size-5 fill-white" strokeWidth={1.5} />
             </span>
-            <span className="text-lg font-extrabold tracking-tight">{store.name}</span>
+            <span className="font-display text-xl font-extrabold tracking-tight">{store.name}</span>
         </span>
     );
 }

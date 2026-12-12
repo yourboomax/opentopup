@@ -223,7 +223,7 @@ function Stat({
                     {icon}
                 </span>
             </div>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums">{value}</p>
+            <p className="mt-3 font-display text-2xl font-extrabold tracking-tight tabular-nums">{value}</p>
             <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 {trend !== undefined && trend !== null && (
                     <span

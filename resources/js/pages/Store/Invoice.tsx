@@ -171,7 +171,7 @@ export default function Invoice({ order, canSimulate }: Props) {
                                 <Row label={t('Fee')} value={rupiah(order.fee)} />
                                 <div className="flex items-end justify-between pt-1">
                                     <dt className="text-slate-500 dark:text-slate-400">{t('Total')}</dt>
-                                    <dd className="text-xl font-extrabold text-brand-600 dark:text-brand-400">
+                                    <dd className="font-display text-xl font-extrabold text-brand-600 dark:text-brand-400">
                                         {rupiah(order.total)}
                                     </dd>
                                 </div>
