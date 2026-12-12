@@ -52,6 +52,10 @@ Most top up store scripts are closed, hard to audit and tied to one supplier. Op
 | ---------------------------------------------- | ----------------------------------------- | -------------------------------- |
 | ![Flash sale](docs/screenshots/flash-sale.png) | ![Promo code](docs/screenshots/promo.png) | ![FAQ](docs/screenshots/faq.png) |
 
+| Buyer account                                  | Order update email                         |
+| ---------------------------------------------- | ------------------------------------------ |
+| ![Buyer account](docs/screenshots/account.png) | ![Order email](docs/screenshots/email.png) |
+
 ![Showcase section](docs/screenshots/showcase.png)
 
 </details>
@@ -71,8 +75,9 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 - Order confirmation dialog, then a live invoice that refreshes itself every few seconds
 - QR codes for QRIS, bank and virtual account details with copy buttons, countdown timer
 - Order lookup by invoice number, with phone numbers and emails partly masked
-- Flash sales per item with a countdown and stock bar, plus promo codes at checkout (percent or fixed, quotas, per number limits)
-- WhatsApp updates to the buyer: waiting for payment, paid, delivered with the serial number, failed and refunded
+- Flash sales per item with a countdown and stock bar, plus promo codes at checkout (percent or fixed, quotas, per buyer limits)
+- Order updates by email through any SMTP server: waiting for payment, paid, delivered with the serial number, failed and refunded. Optional WhatsApp copies through Fonnte, off by default
+- Buyer accounts: sign in with a code sent by email (no password), order history, and game IDs filled in from earlier orders
 - FAQ, terms, privacy and refund pages that payment gateways ask for, filled in with your store details
 - Open Graph previews for WhatsApp and social links, `sitemap.xml` and `robots.txt`
 - Dark mode, fully responsive, Bahasa Indonesia first with English, Framer Motion animations
@@ -93,7 +98,7 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 | Payment gateways  | Manual transfer and QRIS (works out of the box), Tripay, Midtrans, Duitku               |
 | Fulfillment (H2H) | Demo (instant success), Omnisaku, Digiflazz                                             |
 | Check ID          | Demo, Omnisaku                                                                          |
-| WhatsApp          | Log (writes messages to the log), Fonnte                                                |
+| Order updates     | Email through any SMTP server, WhatsApp through Fonnte (optional, off by default)       |
 | Catalog import    | `php artisan omnisaku:sync` imports games, PPOB and premium apps with images and prices |
 
 ## Quick start
@@ -169,6 +174,8 @@ This login only exists on a local install. With `APP_ENV=production` the seeder 
 
 IDs that end with `0000` are rejected by the demo drivers on purpose, so you can try the failure, retry and refund paths too.
 
+To try a buyer account, open `/login` and enter any email. With `MAIL_MAILER=log` the code and the order update emails are written to `storage/logs/laravel.log` instead of being sent.
+
 ### Load a real catalog from Omnisaku
 
 [Omnisaku](https://omnisaku.com/dokumentasi-api) publishes a free development key that can read its catalog. Put a key in `.env` and run:
@@ -198,7 +205,9 @@ Everything lives in `.env`. The most important keys:
 | `TRIPAY_*`, `MIDTRANS_*`, `DUITKU_*`        | Gateway credentials. Leave empty until you have a merchant account                               |
 | `OMNISAKU_*`, `DIGIFLAZZ_*`                 | Supplier credentials                                                                             |
 | `CATALOG_SYNC_SCHEDULE`                     | `daily` (default), `hourly` or `off`: refreshes Omnisaku prices of products already in the store |
-| `WHATSAPP_DRIVER`, `FONNTE_TOKEN`           | `log` (default), `fonnte` or `none`. Test with `php artisan whatsapp:test 08...`                 |
+| `MAIL_*`                                    | SMTP for order updates and sign in codes. `log` (default) writes them to `storage/logs`          |
+| `ORDER_MAIL`                                | `false` stops the order update emails. Sign in codes still go out                                |
+| `WHATSAPP_DRIVER`, `FONNTE_TOKEN`           | `none` (default), `fonnte` or `log`. Test with `php artisan whatsapp:test 08...`                 |
 | `STORE_SHOWCASE`, `STORE_REPOSITORY_URL`    | Public demo extras: a clone this repo section and the catalog partner                            |
 
 Brand defaults (name, colors, contact) live in one place, `config/store.php`, and are editable from the admin panel.
@@ -232,7 +241,8 @@ app/
 ├── Integrations/     API clients (Omnisaku)
 ├── Jobs/             FulfillOrder, never retried automatically so nothing is bought twice
 ├── Models/           Eloquent models, queries live in named scopes
-├── Observers/        OrderObserver: every status change sends WhatsApp and moves promo and flash sale counts
+├── Mail/             OrderUpdateMail and LoginCodeMail, plain HTML that works in every mail client
+├── Observers/        OrderObserver: every status change updates the buyer and moves promo and flash sale counts
 ├── Payments/         Gateway drivers behind the PaymentGateway contract
 └── WhatsApp/         WhatsApp drivers behind the WhatsAppSender contract, OrderMessage texts
 resources/js/
@@ -251,6 +261,7 @@ A few decisions worth knowing:
 - **Status changes go through one table** in `OrderStatus::transitions()`. A replayed webhook cannot turn a refunded order back into a completed one.
 - **One delivery per order.** `FulfillOrder` claims the order under a row lock before calling the supplier, and suppliers receive the invoice number as reference.
 - **Account fields are presets in code** (`AccountFieldSet`), each with strict validation, instead of free form JSON from the database.
+- **Buyers and admins never share a session.** Buyers live in their own `customers` table behind the `customer` guard, and a sign in code proves they own the email, so orders placed with it before join their history.
 
 ## Extending
 
@@ -307,7 +318,7 @@ Implement `App\AccountCheck\Contracts\AccountChecker::check()` and return `Accou
 
 ### Adding a WhatsApp gateway
 
-Implement `App\WhatsApp\Contracts\WhatsAppSender::send()` and throw `WhatsAppException` when the gateway refuses the message. Register it with `app(WhatsAppManager::class)->extend('name', ...)` and set `WHATSAPP_DRIVER=name`. `FonnteSender` is a good starting point. Which statuses send a message is set in `config/whatsapp.php`.
+Implement `App\WhatsApp\Contracts\WhatsAppSender::send()` and throw `WhatsAppException` when the gateway refuses the message. Register it with `app(WhatsAppManager::class)->extend('name', ...)` and set `WHATSAPP_DRIVER=name`. `FonnteSender` is a good starting point. Which statuses send an update, by email and WhatsApp alike, is set in `store.order_updates` in `config/store.php`.
 
 ### Adding a new kind of buyer input
 
@@ -320,7 +331,8 @@ Written with a pentester looking over the shoulder:
 - **Webhooks** are verified with each gateway's signature scheme on the raw body and `hash_equals`. Unconfigured secrets reject everything. The order must belong to the gateway that sent the webhook and the paid amount must cover the total.
 - **Prices and fees** are recomputed on the server. The browser only sends IDs.
 - **Validation** lives in Form Requests. Account fields use strict regexes, unknown keys are rejected, models use explicit `$fillable` and `is_admin` is never fillable.
-- **Rate limits** on checkout, invoice lookup, Check ID, promo codes, search, webhooks and admin login.
+- **Rate limits** on checkout, invoice lookup, Check ID, promo codes, search, webhooks, sign in codes and admin login.
+- **Buyer sign in codes** have 6 digits, are stored only as an HMAC for 10 minutes and are burned after 5 wrong tries. At most three go out per address every ten minutes.
 - **Pages** written by admins are Markdown with raw HTML stripped and `javascript:` links refused.
 - **Unguessable invoices** (8 random characters from a 32 letter alphabet) and masked contact details on public pages.
 - **Content Security Policy** with per request nonces, plus `nosniff`, frame and referrer headers.
@@ -338,7 +350,8 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 - [ ] Admin with your own email and a strong password (`STORE_ADMIN_*` before seeding, or `php artisan store:admin`), no account left on `password`
 - [ ] `QUEUE_CONNECTION=database` and `php artisan queue:work` kept running (Supervisor or a process manager)
 - [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (expires unpaid orders, refreshes supplier prices)
-- [ ] `WHATSAPP_DRIVER=fonnte` with `FONNTE_TOKEN`, checked with `php artisan whatsapp:test 08...`
+- [ ] SMTP in `MAIL_*` with a real `MAIL_FROM_ADDRESS` on your own domain, checked by signing in at `/login`
+- [ ] Only if you want WhatsApp copies: `WHATSAPP_DRIVER=fonnte` with `FONNTE_TOKEN`, checked with `php artisan whatsapp:test 08...`
 - [ ] FAQ, terms, privacy and refund pages read through and adjusted in Admin > Pages
 - [ ] Gateway and supplier credentials in `.env`, webhook URLs registered on their dashboards
 - [ ] `php artisan config:cache route:cache view:cache`
@@ -349,7 +362,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-162 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, WhatsApp messages, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
+177 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, order emails and WhatsApp messages, buyer sign in codes, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
 
 ```bash
 composer run check   # everything CI runs, in CI order. Also runs before every git push.
@@ -361,13 +374,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#before-you-push) for the pre-push hook.
 
 ## Roadmap
 
-- [ ] Customer accounts with order history and saved IDs
+- [x] Customer accounts with order history and saved IDs
 - [ ] Balance top up and reseller pricing tiers
 - [x] Promo codes and flash sale pricing
 - [ ] Unique transfer codes for manual bank payments
 - [ ] More gateways (Xendit, iPaymu) and suppliers (VIP Reseller, Apigames)
-- [x] WhatsApp notifications
-- [ ] Email notifications
+- [x] WhatsApp notifications (optional)
+- [x] Email notifications
 - [x] Admin in Bahasa Indonesia and English
 - [ ] Role based staff accounts
 - [ ] Docker setup and one click deploy guides

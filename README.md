@@ -52,6 +52,10 @@ Kebanyakan script toko top up itu tertutup, susah diaudit dan terikat ke satu su
 | ---------------------------------------------- | ----------------------------------------- | -------------------------------- |
 | ![Flash sale](docs/screenshots/flash-sale.png) | ![Kode promo](docs/screenshots/promo.png) | ![FAQ](docs/screenshots/faq.png) |
 
+| Akun pembeli                                  | Email kabar pesanan                                |
+| --------------------------------------------- | -------------------------------------------------- |
+| ![Akun pembeli](docs/screenshots/account.png) | ![Email kabar pesanan](docs/screenshots/email.png) |
+
 ![Bagian showcase](docs/screenshots/showcase.png)
 
 </details>
@@ -71,8 +75,9 @@ Instalasi baru sudah membawa katalog demo sendiri. Tangkapan layar di atas memak
 - Dialog konfirmasi pesanan, lalu invoice yang diperbarui otomatis setiap beberapa detik
 - Kode QR untuk QRIS, detail rekening bank dan virtual account dengan tombol salin, plus timer hitung mundur
 - Cek pesanan lewat nomor invoice, dengan nomor HP dan email yang disamarkan sebagian
-- Flash sale per nominal dengan hitung mundur dan bar stok, plus kode promo saat checkout (persen atau nominal tetap, kuota, batas per nomor WhatsApp)
-- Kabar lewat WhatsApp ke pembeli: menunggu pembayaran, dibayar, terkirim beserta nomor SN, gagal dan dana dikembalikan
+- Flash sale per nominal dengan hitung mundur dan bar stok, plus kode promo saat checkout (persen atau nominal tetap, kuota, batas per pembeli)
+- Kabar pesanan lewat email dengan SMTP apa saja: menunggu pembayaran, dibayar, terkirim beserta nomor SN, gagal dan dana dikembalikan. Salinan lewat WhatsApp (Fonnte) tersedia sebagai opsi, mati secara default
+- Akun pembeli: masuk dengan kode yang dikirim ke email (tanpa password), riwayat pesanan, dan ID game yang terisi otomatis dari pesanan sebelumnya
 - Halaman FAQ, syarat dan ketentuan, kebijakan privasi dan kebijakan refund yang diminta payment gateway, sudah terisi data tokomu
 - Pratinjau Open Graph untuk link yang dibagikan di WhatsApp dan media sosial, `sitemap.xml` dan `robots.txt`
 - Mode gelap, responsif penuh, Bahasa Indonesia sebagai bahasa utama plus bahasa Inggris, animasi Framer Motion
@@ -93,7 +98,7 @@ Instalasi baru sudah membawa katalog demo sendiri. Tangkapan layar di atas memak
 | Payment gateway  | Transfer manual dan QRIS (langsung jalan tanpa setup), Tripay, Midtrans, Duitku                       |
 | Pengiriman (H2H) | Demo (langsung sukses), Omnisaku, Digiflazz                                                           |
 | Cek ID           | Demo, Omnisaku                                                                                        |
-| WhatsApp         | Log (menulis pesan ke log), Fonnte                                                                    |
+| Kabar pesanan    | Email lewat server SMTP apa saja, WhatsApp lewat Fonnte (opsional, mati secara default)               |
 | Impor katalog    | `php artisan omnisaku:sync` mengimpor game, PPOB dan aplikasi premium lengkap dengan gambar dan harga |
 
 ## Mulai cepat
@@ -169,6 +174,8 @@ Login ini hanya ada di instalasi lokal. Dengan `APP_ENV=production`, seeder tida
 
 ID yang berakhiran `0000` sengaja ditolak oleh driver demo, jadi kamu juga bisa mencoba alur gagal, kirim ulang dan refund.
 
+Untuk mencoba akun pembeli, buka `/login` dan masukkan email apa saja. Dengan `MAIL_MAILER=log`, kode masuk dan email kabar pesanan ditulis ke `storage/logs/laravel.log`, bukan dikirim.
+
 ### Muat katalog asli dari Omnisaku
 
 [Omnisaku](https://omnisaku.com/dokumentasi-api) menyediakan development key gratis yang bisa membaca katalognya. Masukkan key ke `.env`, lalu jalankan:
@@ -198,7 +205,9 @@ Semua pengaturan ada di `.env`. Key yang paling penting:
 | `TRIPAY_*`, `MIDTRANS_*`, `DUITKU_*`        | Kredensial gateway. Biarkan kosong sampai kamu punya akun merchant                                                  |
 | `OMNISAKU_*`, `DIGIFLAZZ_*`                 | Kredensial supplier                                                                                                 |
 | `CATALOG_SYNC_SCHEDULE`                     | `daily` (default), `hourly` atau `off`: memperbarui harga Omnisaku untuk produk yang sudah ada di toko              |
-| `WHATSAPP_DRIVER`, `FONNTE_TOKEN`           | `log` (default), `fonnte` atau `none`. Tes dengan `php artisan whatsapp:test 08...`                                 |
+| `MAIL_*`                                    | SMTP untuk kabar pesanan dan kode masuk. `log` (default) menulisnya ke `storage/logs`                               |
+| `ORDER_MAIL`                                | `false` menghentikan email kabar pesanan. Kode masuk tetap dikirim                                                  |
+| `WHATSAPP_DRIVER`, `FONNTE_TOKEN`           | `none` (default), `fonnte` atau `log`. Tes dengan `php artisan whatsapp:test 08...`                                 |
 | `STORE_SHOWCASE`, `STORE_REPOSITORY_URL`    | Tambahan untuk demo publik: bagian ajakan clone repo ini dan partner katalog                                        |
 
 Nilai bawaan brand (nama, warna, kontak) ada di satu tempat, yaitu `config/store.php`, dan bisa diubah dari panel admin.
@@ -232,7 +241,8 @@ app/
 ├── Integrations/     Client API (Omnisaku)
 ├── Jobs/             FulfillOrder, tidak pernah di-retry otomatis supaya tidak ada yang terbeli dua kali
 ├── Models/           Model Eloquent, query ada di named scope
-├── Observers/        OrderObserver: setiap perubahan status mengirim WhatsApp dan memperbarui hitungan promo serta flash sale
+├── Mail/             OrderUpdateMail dan LoginCodeMail, HTML sederhana yang tampil rapi di semua aplikasi email
+├── Observers/        OrderObserver: setiap perubahan status mengabari pembeli dan memperbarui hitungan promo serta flash sale
 ├── Payments/         Driver gateway di balik contract PaymentGateway
 └── WhatsApp/         Driver WhatsApp di balik contract WhatsAppSender, teks OrderMessage
 resources/js/
@@ -251,6 +261,7 @@ Beberapa keputusan desain yang perlu kamu tahu:
 - **Perubahan status lewat satu tabel** di `OrderStatus::transitions()`. Webhook yang dikirim ulang tidak bisa mengubah pesanan yang dananya sudah dikembalikan menjadi selesai lagi.
 - **Satu pengiriman per pesanan.** `FulfillOrder` mengklaim pesanan dengan row lock sebelum memanggil supplier, dan supplier menerima nomor invoice sebagai referensi.
 - **Kolom akun berupa preset di kode** (`AccountFieldSet`), masing-masing dengan validasi ketat, bukan JSON bebas dari database.
+- **Pembeli dan admin tidak pernah berbagi sesi.** Pembeli disimpan di tabel `customers` sendiri dengan guard `customer`, dan kode masuk membuktikan email itu miliknya, jadi pesanan lama dengan email tersebut ikut masuk ke riwayatnya.
 
 ## Mengembangkan OpenTopup
 
@@ -307,7 +318,7 @@ Implementasikan `App\AccountCheck\Contracts\AccountChecker::check()` lalu kembal
 
 ### Menambah gateway WhatsApp
 
-Implementasikan `App\WhatsApp\Contracts\WhatsAppSender::send()` dan lempar `WhatsAppException` kalau gateway menolak pesannya. Daftarkan dengan `app(WhatsAppManager::class)->extend('name', ...)` dan atur `WHATSAPP_DRIVER=name`. `FonnteSender` bisa jadi titik awal yang bagus. Status mana saja yang mengirim pesan diatur di `config/whatsapp.php`.
+Implementasikan `App\WhatsApp\Contracts\WhatsAppSender::send()` dan lempar `WhatsAppException` kalau gateway menolak pesannya. Daftarkan dengan `app(WhatsAppManager::class)->extend('name', ...)` dan atur `WHATSAPP_DRIVER=name`. `FonnteSender` bisa jadi titik awal yang bagus. Status mana saja yang mengirim kabar, lewat email maupun WhatsApp, diatur di `store.order_updates` dalam `config/store.php`.
 
 ### Menambah jenis isian pembeli baru
 
@@ -320,7 +331,8 @@ Ditulis seolah ada pentester yang terus mengawasi dari balik bahu:
 - **Webhook** diverifikasi dengan skema signature masing-masing gateway pada raw body dan `hash_equals`. Kalau secret belum dikonfigurasi, semua webhook ditolak. Pesanan harus milik gateway yang mengirim webhook, dan jumlah yang dibayar harus menutupi total.
 - **Harga dan biaya admin** dihitung ulang di server. Browser hanya mengirim ID.
 - **Validasi** ada di Form Request. Kolom akun memakai regex ketat, key yang tidak dikenal ditolak, model memakai `$fillable` eksplisit dan `is_admin` tidak pernah fillable.
-- **Rate limit** untuk checkout, cek pesanan, Cek ID, kode promo, pencarian, webhook dan login admin.
+- **Rate limit** untuk checkout, cek pesanan, Cek ID, kode promo, pencarian, webhook, kode masuk dan login admin.
+- **Kode masuk pembeli** terdiri dari 6 angka, hanya disimpan sebagai HMAC selama 10 menit dan hangus setelah 5 kali salah. Paling banyak tiga kode dikirim ke satu alamat setiap sepuluh menit.
 - **Halaman** yang ditulis admin berupa Markdown, dengan HTML mentah dibuang dan link `javascript:` ditolak.
 - **Invoice yang tidak bisa ditebak** (8 karakter acak dari alfabet 32 karakter) dan data kontak yang disamarkan di halaman publik.
 - **Content Security Policy** dengan nonce per request, plus header `nosniff`, frame dan referrer.
@@ -338,7 +350,8 @@ Menemukan celah keamanan? Silakan baca [SECURITY.md](SECURITY.md).
 - [ ] Admin memakai email sendiri dan kata sandi yang kuat (`STORE_ADMIN_*` sebelum melakukan seeding, atau `php artisan store:admin`), tidak ada akun yang masih memakai `password`
 - [ ] `QUEUE_CONNECTION=database` dan `php artisan queue:work` terus berjalan (Supervisor atau process manager lain)
 - [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (menandai pesanan yang belum dibayar sebagai kedaluwarsa, memperbarui harga supplier)
-- [ ] `WHATSAPP_DRIVER=fonnte` dengan `FONNTE_TOKEN`, sudah dicek dengan `php artisan whatsapp:test 08...`
+- [ ] SMTP di `MAIL_*` dengan `MAIL_FROM_ADDRESS` dari domain sendiri, sudah dicek dengan masuk lewat `/login`
+- [ ] Kalau ingin salinan WhatsApp saja: `WHATSAPP_DRIVER=fonnte` dengan `FONNTE_TOKEN`, sudah dicek dengan `php artisan whatsapp:test 08...`
 - [ ] Halaman FAQ, syarat dan ketentuan, kebijakan privasi dan kebijakan refund sudah dibaca dan disesuaikan di Admin > Halaman
 - [ ] Kredensial gateway dan supplier ada di `.env`, URL webhook sudah didaftarkan di dasbor masing-masing
 - [ ] `php artisan config:cache route:cache view:cache`
@@ -349,7 +362,7 @@ Menemukan celah keamanan? Silakan baca [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-162 test Pest mencakup checkout, rate limit, privasi invoice, setiap signature gateway dan supplier (valid, palsu dan belum dikonfigurasi), webhook yang dikirim ulang, satu pengiriman per pesanan, kuota kode promo dan stok flash sale, pesan WhatsApp, sinkronisasi katalog dan aturan akses admin. Secara default test berjalan di SQLite, dan juga lulus di MySQL serta MariaDB.
+177 test Pest mencakup checkout, rate limit, privasi invoice, setiap signature gateway dan supplier (valid, palsu dan belum dikonfigurasi), webhook yang dikirim ulang, satu pengiriman per pesanan, kuota kode promo dan stok flash sale, email dan pesan WhatsApp kabar pesanan, kode masuk pembeli, sinkronisasi katalog dan aturan akses admin. Secara default test berjalan di SQLite, dan juga lulus di MySQL serta MariaDB.
 
 ```bash
 composer run check   # semua yang dijalankan CI, dengan urutan yang sama. Juga jalan sebelum setiap git push.
@@ -361,13 +374,13 @@ Lihat [CONTRIBUTING.md](CONTRIBUTING.md#before-you-push) untuk pre-push hook.
 
 ## Roadmap
 
-- [ ] Akun pelanggan dengan riwayat pesanan dan ID tersimpan
+- [x] Akun pelanggan dengan riwayat pesanan dan ID tersimpan
 - [ ] Top up saldo dan tingkatan harga reseller
 - [x] Kode promo dan harga flash sale
 - [ ] Kode unik transfer untuk pembayaran bank manual
 - [ ] Lebih banyak gateway (Xendit, iPaymu) dan supplier (VIP Reseller, Apigames)
-- [x] Notifikasi WhatsApp
-- [ ] Notifikasi email
+- [x] Notifikasi WhatsApp (opsional)
+- [x] Notifikasi email
 - [x] Admin dalam Bahasa Indonesia dan Inggris
 - [ ] Akun staf berbasis role
 - [ ] Setup Docker dan panduan deploy sekali klik
