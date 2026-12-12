@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\AccountCheck\AccountCheckManager;
 use App\Fulfillment\FulfillmentManager;
+use App\Integrations\Omnisaku\OmnisakuClient;
 use App\Payments\PaymentManager;
 use App\Support\StoreSettings;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -20,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(FulfillmentManager::class);
         $this->app->singleton(AccountCheckManager::class);
         $this->app->scoped(StoreSettings::class);
+        $this->app->bind(OmnisakuClient::class, fn () => OmnisakuClient::fromConfig());
     }
 
     public function boot(): void

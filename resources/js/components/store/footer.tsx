@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 
 export function Footer() {
     const t = useT();
-    const { store } = useShared();
+    const { store, showcase } = useShared();
 
     return (
         <footer className="relative mt-24 border-t border-slate-200/70 bg-white/60 dark:border-white/5 dark:bg-white/[0.02]">
@@ -89,6 +89,16 @@ export function Footer() {
             </div>
             <div className="border-t border-slate-200/70 py-6 text-center text-xs text-slate-400 dark:border-white/5">
                 © {new Date().getFullYear()} {store.name}. {t('All rights reserved.')}
+                {showcase && (
+                    <>
+                        {' '}
+                        {t('Demo catalog by')}{' '}
+                        <a href={showcase.partner.url} target="_blank" rel="noreferrer" className="font-semibold hover:text-brand-600">
+                            {showcase.partner.name}
+                        </a>
+                        .
+                    </>
+                )}
             </div>
         </footer>
     );

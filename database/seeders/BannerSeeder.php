@@ -15,7 +15,7 @@ class BannerSeeder extends Seeder
                 'title' => 'Diamond Mobile Legends masuk dalam hitungan detik',
                 'subtitle' => 'Mulai Rp1.588. Bayar pakai QRIS, e-wallet atau transfer bank.',
                 'cta_label' => 'Top up sekarang',
-                'link_url' => 'topup/mobile-legends',
+                'link_url' => 'topup/mobile-legends-indonesia',
                 'image' => 'images/demo/products/mobile-legends-turkiye.webp',
                 'theme' => BannerTheme::Brand,
             ],

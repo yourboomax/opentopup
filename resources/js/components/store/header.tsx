@@ -5,11 +5,11 @@ import { useTheme } from '@/lib/theme';
 import { cn, useShared } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Moon, ReceiptText, Search, Sun } from 'lucide-react';
+import { GitFork, Moon, ReceiptText, Search, Sun } from 'lucide-react';
 
 export function Header({ onSearch }: { onSearch: () => void }) {
     const t = useT();
-    const { store } = useShared();
+    const { store, showcase } = useShared();
 
     return (
         <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/5 dark:bg-ink-950/70">
@@ -46,6 +46,17 @@ export function Header({ onSearch }: { onSearch: () => void }) {
                         <ReceiptText className="size-4" />
                         {t('Check order')}
                     </Link>
+                    {showcase?.repository_url && (
+                        <a
+                            href={showcase.repository_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="hidden h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 lg:inline-flex dark:text-slate-200 dark:hover:bg-white/10"
+                        >
+                            <GitFork className="size-4" />
+                            {t('Source code')}
+                        </a>
+                    )}
                     <LocaleSwitch />
                     <ThemeToggle />
                 </nav>

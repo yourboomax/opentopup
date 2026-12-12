@@ -22,6 +22,13 @@ enum AccountFieldSet: string
     case PlnMeter = 'pln_meter';
     case Email = 'email';
 
+    // Looser presets for supplier catalogs (Omnisaku and similar), where
+    // some games use letters in IDs or server codes such as os_asia.
+    case PlayerId = 'player_id';
+    case PlayerIdZone = 'player_id_zone';
+    case PlayerIdServerCode = 'player_id_server_code';
+    case CustomerNumber = 'customer_number';
+
     private const SERVERS = ['Asia', 'America', 'Europe', 'TW, HK, MO'];
 
     public function label(): string
@@ -34,6 +41,10 @@ enum AccountFieldSet: string
             self::Phone => 'Phone number',
             self::PlnMeter => 'PLN meter number',
             self::Email => 'Email address',
+            self::PlayerId => 'Player ID (letters allowed)',
+            self::PlayerIdZone => 'Player ID + Zone ID (letters allowed)',
+            self::PlayerIdServerCode => 'Player ID + server code',
+            self::CustomerNumber => 'Customer number (6 to 20 digits)',
         };
     }
 
@@ -57,6 +68,16 @@ enum AccountFieldSet: string
             self::Phone => [$this->field('phone', __('Phone number'), '081234567890', 'tel')],
             self::PlnMeter => [$this->field('meter', __('Meter number'), '12345678901', 'numeric')],
             self::Email => [$this->field('email', __('Email address'), 'you@example.com', 'email')],
+            self::PlayerId => [$this->field('user_id', __('User ID'), '123456789', 'text')],
+            self::PlayerIdZone => [
+                $this->field('user_id', __('User ID'), '123456789', 'text'),
+                $this->field('zone_id', __('Zone ID'), '1234', 'text'),
+            ],
+            self::PlayerIdServerCode => [
+                $this->field('user_id', __('User ID'), '123456789', 'text'),
+                $this->field('server', __('Server'), 'os_asia', 'text'),
+            ],
+            self::CustomerNumber => [$this->field('customer_no', __('Customer number'), '081234567890', 'numeric')],
         };
     }
 
@@ -92,6 +113,20 @@ enum AccountFieldSet: string
             self::Email => [
                 'account.email' => ['required', 'string', 'email:rfc', 'max:120'],
             ],
+            self::PlayerId => [
+                'account.user_id' => ['required', 'string', 'regex:/^[A-Za-z0-9#._\-]{2,64}$/'],
+            ],
+            self::PlayerIdZone => [
+                'account.user_id' => ['required', 'string', 'regex:/^[A-Za-z0-9#._\-]{2,64}$/'],
+                'account.zone_id' => ['required', 'string', 'regex:/^[A-Za-z0-9._\-]{1,32}$/'],
+            ],
+            self::PlayerIdServerCode => [
+                'account.user_id' => ['required', 'string', 'regex:/^[A-Za-z0-9#._\-]{2,64}$/'],
+                'account.server' => ['required', 'string', 'regex:/^[A-Za-z0-9._\-]{1,32}$/'],
+            ],
+            self::CustomerNumber => [
+                'account.customer_no' => ['required', 'string', 'regex:/^[0-9]{6,20}$/'],
+            ],
         };
     }
 
@@ -118,7 +153,10 @@ enum AccountFieldSet: string
      */
     public function hasNickname(): bool
     {
-        return in_array($this, [self::GameId, self::GameIdZone, self::GameIdServer, self::Username], true);
+        return in_array($this, [
+            self::GameId, self::GameIdZone, self::GameIdServer, self::Username,
+            self::PlayerId, self::PlayerIdZone, self::PlayerIdServerCode,
+        ], true);
     }
 
     /**
@@ -130,8 +168,9 @@ enum AccountFieldSet: string
     public function customerNumber(array $account): string
     {
         return match ($this) {
-            self::GameIdZone => ($account['user_id'] ?? '').($account['zone_id'] ?? ''),
-            self::GameId, self::GameIdServer => $account['user_id'] ?? '',
+            self::GameIdZone, self::PlayerIdZone => ($account['user_id'] ?? '').($account['zone_id'] ?? ''),
+            self::GameId, self::GameIdServer, self::PlayerId, self::PlayerIdServerCode => $account['user_id'] ?? '',
+            self::CustomerNumber => $account['customer_no'] ?? '',
             self::Username => $account['username'] ?? '',
             self::Phone => $account['phone'] ?? '',
             self::PlnMeter => $account['meter'] ?? '',

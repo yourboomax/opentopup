@@ -23,10 +23,15 @@ return new class extends Migration
             $table->boolean('is_popular')->default(false);
             $table->boolean('is_active')->default(true);
             $table->unsignedSmallInteger('sort_order')->default(0);
+            // Set when the product was imported from a supplier catalog, so
+            // the next sync updates it instead of creating a duplicate.
+            $table->string('source', 40)->nullable();
+            $table->string('source_id', 60)->nullable();
             $table->timestamps();
 
             $table->index(['category_id', 'is_active', 'sort_order']);
             $table->index(['is_active', 'is_popular']);
+            $table->unique(['source', 'source_id']);
         });
 
         Schema::create('denominations', function (Blueprint $table) {

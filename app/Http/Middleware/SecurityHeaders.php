@@ -37,7 +37,8 @@ class SecurityHeaders
                 "script-src 'self' 'nonce-".Vite::cspNonce()."'",
                 // Inline style attributes come from React and Framer Motion.
                 "style-src 'self' 'unsafe-inline'",
-                "img-src 'self' data: blob:",
+                // Supplier catalogs (Omnisaku) serve product art over https.
+                "img-src 'self' data: blob: https:",
                 "font-src 'self' data:",
                 "connect-src 'self'",
                 "object-src 'none'",

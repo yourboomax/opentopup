@@ -5,6 +5,8 @@ namespace App\Fulfillment;
 use App\Fulfillment\Contracts\FulfillmentProvider;
 use App\Fulfillment\Providers\DemoProvider;
 use App\Fulfillment\Providers\DigiflazzProvider;
+use App\Fulfillment\Providers\OmnisakuProvider;
+use App\Integrations\Omnisaku\OmnisakuClient;
 use Illuminate\Support\Manager;
 
 /**
@@ -39,6 +41,14 @@ class FulfillmentManager extends Manager
     protected function createDemoDriver(): FulfillmentProvider
     {
         return new DemoProvider($this->config->get('fulfillment.providers.demo', []));
+    }
+
+    protected function createOmnisakuDriver(): FulfillmentProvider
+    {
+        return new OmnisakuProvider(
+            OmnisakuClient::fromConfig(),
+            $this->config->get('fulfillment.providers.omnisaku.webhook_secret'),
+        );
     }
 
     protected function createDigiflazzDriver(): FulfillmentProvider

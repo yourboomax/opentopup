@@ -31,6 +31,8 @@ class Product extends Model
         'is_popular',
         'is_active',
         'sort_order',
+        'source',
+        'source_id',
     ];
 
     protected $appends = ['image_url'];
