@@ -45,6 +45,16 @@ class Category extends Model
         $query->where('is_active', true);
     }
 
+    /**
+     * Categories with at least one product a buyer can open, so the home
+     * page never shows an empty tab.
+     */
+    #[Scope]
+    protected function withSaleableProducts(Builder $query): void
+    {
+        $query->whereHas('products', fn (Builder $products) => $products->where('is_active', true));
+    }
+
     #[Scope]
     protected function ordered(Builder $query): void
     {
