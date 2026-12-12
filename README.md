@@ -75,6 +75,7 @@ Instalasi baru sudah membawa katalog demo sendiri. Tangkapan layar di atas memak
 - Dialog konfirmasi pesanan, lalu invoice yang diperbarui otomatis setiap beberapa detik
 - Kode QR untuk QRIS, detail rekening bank dan virtual account dengan tombol salin, plus timer hitung mundur
 - Cek pesanan lewat nomor invoice, dengan nomor HP dan email yang disamarkan sebagian
+- Kode unik transfer: transfer manual ditambah beberapa rupiah (tidak pernah lebih dari Rp 999), jadi setiap pesanan yang belum dibayar menunggu nominal yang berbeda
 - Flash sale per nominal dengan hitung mundur dan bar stok, plus kode promo saat checkout (persen atau nominal tetap, kuota, batas per pembeli)
 - Kabar pesanan lewat email dengan SMTP apa saja: menunggu pembayaran, dibayar, terkirim beserta nomor SN, gagal dan dana dikembalikan. Salinan lewat WhatsApp (Fonnte) tersedia sebagai opsi, mati secara default
 - Akun pembeli: masuk dengan kode yang dikirim ke email (tanpa password), riwayat pesanan, dan ID game yang terisi otomatis dari pesanan sebelumnya
@@ -89,6 +90,7 @@ Instalasi baru sudah membawa katalog demo sendiri. Tangkapan layar di atas memak
 - Produk beserta nominal dan flash sale-nya, kategori, metode pembayaran, banner slider utama dan kode promo
 - Halaman: edit FAQ dan halaman legal dalam Markdown, atau tetap pakai teks bawaan
 - Pengaturan: nama toko, logo, warna brand, kontak dan bar pengumuman, langsung tayang tanpa deploy
+- Notifikasi email untuk pemilik toko: transfer manual baru yang perlu dicek, pengiriman gagal, dan kalau mau, setiap pesanan yang dibayar
 - Berbahasa Indonesia secara default, dengan tombol ganti ID/EN
 
 **Integrasi**
@@ -198,6 +200,7 @@ Semua pengaturan ada di `.env`. Key yang paling penting:
 | `STORE_DEMO_MODE`                           | Menampilkan tombol Simulasikan pembayaran. **Wajib `false` di production**                                          |
 | `STORE_ADMIN_EMAIL`, `STORE_ADMIN_PASSWORD` | Admin pertama yang dibuat oleh `db:seed`. Kata sandi kosong: `password` di lokal, acak di production                |
 | `STORE_ORDER_EXPIRY_MINUTES`                | Batas waktu pembeli untuk membayar, dalam menit                                                                     |
+| `STORE_UNIQUE_CODE_MAX`                     | Kode unik terbesar yang ditambahkan ke transfer manual, default `999`, `0` mematikannya                             |
 | `STORE_INVOICE_PREFIX`                      | Awalan nomor invoice, hasilnya seperti `OT-261213-K7QX9P2M`                                                         |
 | `QUEUE_CONNECTION`                          | `sync` memproses pengiriman langsung di dalam request pembayaran. Di production, pakai `database` plus queue worker |
 | `FULFILLMENT_PROVIDER`                      | `demo`, `omnisaku` atau `digiflazz`                                                                                 |
@@ -353,6 +356,7 @@ Menemukan celah keamanan? Silakan baca [SECURITY.md](SECURITY.md).
 - [ ] SMTP di `MAIL_*` dengan `MAIL_FROM_ADDRESS` dari domain sendiri, sudah dicek dengan masuk lewat `/login`
 - [ ] Kalau ingin salinan WhatsApp saja: `WHATSAPP_DRIVER=fonnte` dengan `FONNTE_TOKEN`, sudah dicek dengan `php artisan whatsapp:test 08...`
 - [ ] Halaman FAQ, syarat dan ketentuan, kebijakan privasi dan kebijakan refund sudah dibaca dan disesuaikan di Admin > Halaman
+- [ ] Email tujuan notifikasi admin sudah diisi dan notifikasinya dinyalakan di Admin > Pengaturan
 - [ ] Kredensial gateway dan supplier ada di `.env`, URL webhook sudah didaftarkan di dasbor masing-masing
 - [ ] `php artisan config:cache route:cache view:cache`
 
@@ -362,7 +366,7 @@ Menemukan celah keamanan? Silakan baca [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-177 test Pest mencakup checkout, rate limit, privasi invoice, setiap signature gateway dan supplier (valid, palsu dan belum dikonfigurasi), webhook yang dikirim ulang, satu pengiriman per pesanan, kuota kode promo dan stok flash sale, email dan pesan WhatsApp kabar pesanan, kode masuk pembeli, sinkronisasi katalog dan aturan akses admin. Secara default test berjalan di SQLite, dan juga lulus di MySQL serta MariaDB.
+189 test Pest mencakup checkout, rate limit, privasi invoice, setiap signature gateway dan supplier (valid, palsu dan belum dikonfigurasi), webhook yang dikirim ulang, satu pengiriman per pesanan, kuota kode promo dan stok flash sale, email dan pesan WhatsApp kabar pesanan, kode masuk pembeli, sinkronisasi katalog dan aturan akses admin. Secara default test berjalan di SQLite, dan juga lulus di MySQL serta MariaDB.
 
 ```bash
 composer run check   # semua yang dijalankan CI, dengan urutan yang sama. Juga jalan sebelum setiap git push.
@@ -377,7 +381,7 @@ Lihat [CONTRIBUTING.md](CONTRIBUTING.md#before-you-push) untuk pre-push hook.
 - [x] Akun pelanggan dengan riwayat pesanan dan ID tersimpan
 - [ ] Top up saldo dan tingkatan harga reseller
 - [x] Kode promo dan harga flash sale
-- [ ] Kode unik transfer untuk pembayaran bank manual
+- [x] Kode unik transfer untuk pembayaran bank manual
 - [ ] Lebih banyak gateway (Xendit, iPaymu) dan supplier (VIP Reseller, Apigames)
 - [x] Notifikasi WhatsApp (opsional)
 - [x] Notifikasi email

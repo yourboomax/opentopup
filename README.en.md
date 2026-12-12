@@ -75,6 +75,7 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 - Order confirmation dialog, then a live invoice that refreshes itself every few seconds
 - QR codes for QRIS, bank and virtual account details with copy buttons, countdown timer
 - Order lookup by invoice number, with phone numbers and emails partly masked
+- Unique transfer codes: manual transfers get a few rupiah on top (never more than Rp 999), so every unpaid order waits for a different amount
 - Flash sales per item with a countdown and stock bar, plus promo codes at checkout (percent or fixed, quotas, per buyer limits)
 - Order updates by email through any SMTP server: waiting for payment, paid, delivered with the serial number, failed and refunded. Optional WhatsApp copies through Fonnte, off by default
 - Buyer accounts: sign in with a code sent by email (no password), order history, and game IDs filled in from earlier orders
@@ -89,6 +90,7 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 - Products with their items (nominal) and flash sales, categories, payment methods, hero banners and promo codes
 - Pages: edit the FAQ and legal pages in Markdown, or keep the bundled text
 - Settings: store name, logo, brand colors, contact details and announcement bar, live without a deploy
+- Email alerts for the owner: a new manual transfer to check, a failed delivery and, if wanted, every paid order
 - In Bahasa Indonesia by default, with an ID/EN switch
 
 **Integrations**
@@ -198,6 +200,7 @@ Everything lives in `.env`. The most important keys:
 | `STORE_DEMO_MODE`                           | Shows the Simulate payment button. **Must be `false` in production**                             |
 | `STORE_ADMIN_EMAIL`, `STORE_ADMIN_PASSWORD` | First admin created by `db:seed`. Empty password: `password` locally, random in production       |
 | `STORE_ORDER_EXPIRY_MINUTES`                | How long a buyer has to pay                                                                      |
+| `STORE_UNIQUE_CODE_MAX`                     | Largest unique code added to manual transfers, `999` by default, `0` turns it off                |
 | `STORE_INVOICE_PREFIX`                      | Invoice numbers look like `OT-261213-K7QX9P2M`                                                   |
 | `QUEUE_CONNECTION`                          | `sync` delivers inside the payment request. Use `database` plus a worker in production           |
 | `FULFILLMENT_PROVIDER`                      | `demo`, `omnisaku` or `digiflazz`                                                                |
@@ -353,6 +356,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 - [ ] SMTP in `MAIL_*` with a real `MAIL_FROM_ADDRESS` on your own domain, checked by signing in at `/login`
 - [ ] Only if you want WhatsApp copies: `WHATSAPP_DRIVER=fonnte` with `FONNTE_TOKEN`, checked with `php artisan whatsapp:test 08...`
 - [ ] FAQ, terms, privacy and refund pages read through and adjusted in Admin > Pages
+- [ ] Admin alerts addressed and switched on in Admin > Settings
 - [ ] Gateway and supplier credentials in `.env`, webhook URLs registered on their dashboards
 - [ ] `php artisan config:cache route:cache view:cache`
 
@@ -362,7 +366,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-177 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, order emails and WhatsApp messages, buyer sign in codes, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
+189 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, order emails and WhatsApp messages, buyer sign in codes, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
 
 ```bash
 composer run check   # everything CI runs, in CI order. Also runs before every git push.
@@ -377,7 +381,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#before-you-push) for the pre-push hook.
 - [x] Customer accounts with order history and saved IDs
 - [ ] Balance top up and reseller pricing tiers
 - [x] Promo codes and flash sale pricing
-- [ ] Unique transfer codes for manual bank payments
+- [x] Unique transfer codes for manual bank payments
 - [ ] More gateways (Xendit, iPaymu) and suppliers (VIP Reseller, Apigames)
 - [x] WhatsApp notifications (optional)
 - [x] Email notifications
