@@ -1,0 +1,5 @@
+# Prettier also skips everything in .gitignore. These are tracked or runtime
+# files that tools write, so nobody formats them by hand.
+package-lock.json
+/bootstrap/cache
+/storage
