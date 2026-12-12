@@ -31,6 +31,10 @@ class HandleInertiaRequests extends Middleware
             'locales' => fn () => config('store.locales'),
             'translations' => fn () => $this->translations(app()->getLocale()),
             'demo' => fn () => (bool) config('store.demo_mode'),
+            'showcase' => fn () => config('store.showcase.enabled') ? [
+                'repository_url' => config('store.showcase.repository_url'),
+                'partner' => config('store.showcase.partner'),
+            ] : null,
         ];
     }
 

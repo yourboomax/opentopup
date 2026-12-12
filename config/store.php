@@ -53,6 +53,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Showcase
+    |--------------------------------------------------------------------------
+    |
+    | Extra home page sections for the public demo: "clone this repo" and
+    | the partner who supplies the demo catalog. Leave off on your own store.
+    |
+    */
+
+    'showcase' => [
+        'enabled' => (bool) env('STORE_SHOWCASE', false),
+        'repository_url' => env('STORE_REPOSITORY_URL'),
+        'partner' => [
+            'name' => 'Omnisaku',
+            'url' => 'https://omnisaku.com',
+            'api_url' => 'https://omnisaku.com/api-top-up',
+            'docs_url' => 'https://omnisaku.com/dokumentasi-api',
+            'payment_url' => 'https://omnisaku.com/jasa-website',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Rate limits (requests per minute, per IP)
     |--------------------------------------------------------------------------
     */

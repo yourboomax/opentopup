@@ -1,6 +1,8 @@
 import { HeroSlider } from '@/components/store/hero-slider';
 import { CategoryIcon } from '@/components/store/icons';
 import { ProductCard, ProductTile } from '@/components/store/product-card';
+import { Showcase } from '@/components/store/showcase';
+import { Button } from '@/components/ui/button';
 import StoreLayout from '@/layouts/store-layout';
 import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
@@ -24,6 +26,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 
+const PAGE_SIZE = 30;
+
 interface Props {
     banners: Banner[];
     categories: Category[];
@@ -34,6 +38,14 @@ export default function Home({ banners, categories, products }: Props) {
     const t = useT();
     const { store } = useShared();
     const [category, setCategory] = useState<number | null>(null);
+    const [limit, setLimit] = useState(PAGE_SIZE);
+
+    // Large supplier catalogs have hundreds of products, render them in
+    // pages so the first paint stays quick.
+    const pick = (id: number | null) => {
+        setCategory(id);
+        setLimit(PAGE_SIZE);
+    };
 
     const popular = useMemo(() => products.filter((product) => product.is_popular).slice(0, 9), [products]);
     const visible = useMemo(
@@ -102,12 +114,12 @@ export default function Home({ banners, categories, products }: Props) {
                 />
 
                 <div className="-mx-4 mt-6 scrollbar-none flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-                    <CategoryPill active={category === null} onClick={() => setCategory(null)}>
+                    <CategoryPill active={category === null} onClick={() => pick(null)}>
                         <LayoutGrid className="size-4" />
                         {t('All')}
                     </CategoryPill>
                     {categories.map((item) => (
-                        <CategoryPill key={item.id} active={category === item.id} onClick={() => setCategory(item.id)}>
+                        <CategoryPill key={item.id} active={category === item.id} onClick={() => pick(item.id)}>
                             <CategoryIcon name={item.icon} className="size-4" />
                             {item.name}
                         </CategoryPill>
@@ -119,7 +131,7 @@ export default function Home({ banners, categories, products }: Props) {
                     className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 lg:gap-x-5"
                 >
                     <AnimatePresence mode="popLayout">
-                        {visible.map((product) => (
+                        {visible.slice(0, limit).map((product) => (
                             <motion.div
                                 key={product.id}
                                 layout
@@ -133,7 +145,18 @@ export default function Home({ banners, categories, products }: Props) {
                         ))}
                     </AnimatePresence>
                 </motion.div>
+
+                {visible.length > limit && (
+                    <div className="mt-10 text-center">
+                        <Button variant="secondary" onClick={() => setLimit((current) => current + PAGE_SIZE)}>
+                            {t('Show more')}
+                            <span className="text-slate-400">({visible.length - limit})</span>
+                        </Button>
+                    </div>
+                )}
             </section>
+
+            <Showcase />
 
             <HowItWorks />
 

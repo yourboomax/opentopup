@@ -3,7 +3,9 @@
 namespace App\AccountCheck;
 
 use App\AccountCheck\Checkers\DemoChecker;
+use App\AccountCheck\Checkers\OmnisakuChecker;
 use App\AccountCheck\Contracts\AccountChecker;
+use App\Integrations\Omnisaku\OmnisakuClient;
 use App\Models\Product;
 use Illuminate\Support\Manager;
 
@@ -36,6 +38,11 @@ class AccountCheckManager extends Manager
     public function checker(): AccountChecker
     {
         return $this->driver();
+    }
+
+    protected function createOmnisakuDriver(): AccountChecker
+    {
+        return new OmnisakuChecker(OmnisakuClient::fromConfig());
     }
 
     protected function createDemoDriver(): AccountChecker

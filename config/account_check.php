@@ -18,6 +18,8 @@ return [
 
     'checkers' => [
         'none' => [],
+        // Uses the Omnisaku API key from config/fulfillment.php.
+        'omnisaku' => [],
         'demo' => [
             // IDs ending with this suffix are reported as "not found".
             'missing_suffix' => '0000',

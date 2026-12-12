@@ -12,6 +12,11 @@ export interface StoreSettings {
     footer_note: string | null;
 }
 
+export interface Showcase {
+    repository_url: string | null;
+    partner: { name: string; url: string; api_url: string; docs_url: string; payment_url: string };
+}
+
 export interface AuthUser {
     id: number;
     name: string;
@@ -27,6 +32,7 @@ export interface SharedProps {
     locales: string[];
     translations: Record<string, string>;
     demo: boolean;
+    showcase: Showcase | null;
     errors: Record<string, string>;
     [key: string]: unknown;
 }
