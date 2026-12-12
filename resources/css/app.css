@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+@source '../views';
+@source '../js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Brand colors are runtime CSS variables (--brand, --accent) printed by
+ * app.blade.php from the admin settings. Every shade is mixed from them,
+ * so changing one hex value in the admin panel recolors the whole store.
+ */
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: color-mix(in oklab, var(--brand) 7%, white);
+    --color-brand-100: color-mix(in oklab, var(--brand) 14%, white);
+    --color-brand-200: color-mix(in oklab, var(--brand) 28%, white);
+    --color-brand-300: color-mix(in oklab, var(--brand) 50%, white);
+    --color-brand-400: color-mix(in oklab, var(--brand) 75%, white);
+    --color-brand-500: var(--brand);
+    --color-brand-600: color-mix(in oklab, var(--brand) 85%, black);
+    --color-brand-700: color-mix(in oklab, var(--brand) 70%, black);
+    --color-brand-800: color-mix(in oklab, var(--brand) 55%, black);
+    --color-brand-900: color-mix(in oklab, var(--brand) 40%, black);
+    --color-brand-950: color-mix(in oklab, var(--brand) 22%, black);
+
+    --color-accent-100: color-mix(in oklab, var(--accent) 14%, white);
+    --color-accent-300: color-mix(in oklab, var(--accent) 50%, white);
+    --color-accent-400: color-mix(in oklab, var(--accent) 75%, white);
+    --color-accent-500: var(--accent);
+    --color-accent-600: color-mix(in oklab, var(--accent) 85%, black);
+
+    --color-ink-950: #060914;
+    --color-ink-900: #0b1020;
+    --color-ink-850: #0f1528;
+    --color-ink-800: #141b31;
+    --color-ink-700: #1e2742;
+
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-shimmer: shimmer 2.2s linear infinite;
+
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @keyframes shimmer {
+        from {
+            background-position: -200% 0;
+        }
+        to {
+            background-position: 200% 0;
+        }
+    }
+}
+
+@layer base {
+    :root {
+        --brand: #2563eb;
+        --accent: #f97316;
+        color-scheme: light;
+    }
+
+    .dark {
+        color-scheme: dark;
+    }
+
+    body {
+        @apply bg-slate-50 text-slate-900 dark:bg-ink-950 dark:text-slate-100;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--brand) 30%, transparent);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@utility scrollbar-none {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@utility bg-dots {
+    background-image: radial-gradient(color-mix(in oklab, currentColor 18%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
