@@ -18,6 +18,11 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
         },
     },
+    // Relative URLs inside built JS and CSS (chunk preloads, font files), so
+    // the store also works from a sub folder like /opentopup/public.
+    experimental: {
+        renderBuiltUrl: (_filename, { hostType }) => (hostType === 'html' ? undefined : { relative: true }),
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],
