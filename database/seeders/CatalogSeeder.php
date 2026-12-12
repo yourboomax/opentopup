@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
  */
 class CatalogSeeder extends Seeder
 {
-    private const IMAGES = 'images/demo/products/';
+    // Original covers drawn for this project, one per product slug.
+    private const COVERS = 'images/demo/covers/';
 
     public function run(): void
     {
@@ -37,12 +38,15 @@ class CatalogSeeder extends Seeder
      */
     private function product(Category $category, int $index, array $data): void
     {
+        $slug = $data['slug'] ?? Str::slug($data['name']);
+        $cover = self::COVERS.$slug.'.webp';
+
         $product = $category->products()->create([
             'name' => $data['name'],
-            'slug' => $data['slug'] ?? Str::slug($data['name']),
+            'slug' => $slug,
             'publisher' => $data['publisher'],
             'description' => $data['description'] ?? null,
-            'image' => isset($data['image']) ? self::IMAGES.$data['image'] : null,
+            'image' => is_file(public_path($cover)) ? $cover : null,
             'accent_color' => $data['accent'] ?? null,
             'account_fields' => $data['fields'],
             'is_popular' => $data['popular'] ?? false,
@@ -113,20 +117,20 @@ class CatalogSeeder extends Seeder
                 'icon' => 'gamepad-2',
                 'description' => 'Diamond, UC, Genesis Crystal dan mata uang game lainnya.',
                 'products' => [
-                    ['name' => 'Mobile Legends', 'slug' => 'mobile-legends-indonesia', 'publisher' => 'Moonton', 'image' => 'mobile-legends-indonesia.webp', 'fields' => AccountFieldSet::GameIdZone, 'popular' => true, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Mobile Legends', 'slug' => 'mobile-legends-indonesia', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'popular' => true, 'description' => $mlbbHowTo, 'items' => $mlbb],
                     ['name' => 'Free Fire', 'publisher' => 'Garena', 'accent' => '#f97316', 'fields' => AccountFieldSet::GameId, 'popular' => true, 'description' => 'Buka profil di dalam game, ID ada di bawah nama akun.', 'items' => ['Diamonds' => [['5 Diamonds', 900], ['50 Diamonds', 7600], ['70 Diamonds', 9900], ['140 Diamonds', 19400], ['355 Diamonds', 48200], ['720 Diamonds', 96000]], 'Membership' => [['Member Mingguan', 28500], ['Member Bulanan', 85000]]]],
                     ['name' => 'Genshin Impact', 'publisher' => 'HoYoverse', 'accent' => '#3b82f6', 'fields' => AccountFieldSet::GameIdServer, 'popular' => true, 'description' => 'UID ada di pojok kanan bawah layar Paimon menu.', 'items' => ['Genesis Crystal' => [['60 Genesis Crystals', 15500], ['330 Genesis Crystals', 77900], ['1090 Genesis Crystals', 239000], ['2240 Genesis Crystals', 479000]], 'Welkin' => [['Blessing of the Welkin Moon', 77900]]]],
-                    ['name' => 'Mobile Legends Global', 'slug' => 'mobile-legends-global', 'publisher' => 'Moonton', 'image' => 'mobile-legends-global.webp', 'fields' => AccountFieldSet::GameIdZone, 'popular' => true, 'description' => $mlbbHowTo, 'items' => $mlbb],
-                    ['name' => 'Valorant', 'publisher' => 'Riot Games', 'image' => 'valorant.webp', 'fields' => AccountFieldSet::Username, 'popular' => true, 'description' => 'Masukkan Riot ID lengkap dengan tagline, contoh Player#SEA.', 'items' => ['Valorant Points' => [['125 VP', 15000], ['420 VP', 48000], ['700 VP', 79000], ['1375 VP', 149000], ['2400 VP', 249000], ['4000 VP', 399000]]]],
+                    ['name' => 'Mobile Legends Global', 'slug' => 'mobile-legends-global', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'popular' => true, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Valorant', 'publisher' => 'Riot Games', 'fields' => AccountFieldSet::Username, 'popular' => true, 'description' => 'Masukkan Riot ID lengkap dengan tagline, contoh Player#SEA.', 'items' => ['Valorant Points' => [['125 VP', 15000], ['420 VP', 48000], ['700 VP', 79000], ['1375 VP', 149000], ['2400 VP', 249000], ['4000 VP', 399000]]]],
                     ['name' => 'PUBG Mobile', 'publisher' => 'Tencent Games', 'accent' => '#eab308', 'fields' => AccountFieldSet::GameId, 'popular' => true, 'description' => 'Character ID ada di halaman profil.', 'items' => ['Unknown Cash' => [['60 UC', 14900], ['325 UC', 74500], ['660 UC', 148000], ['1800 UC', 369000]]]],
                     ['name' => 'Honkai: Star Rail', 'slug' => 'honkai-star-rail', 'publisher' => 'HoYoverse', 'accent' => '#6366f1', 'fields' => AccountFieldSet::GameIdServer, 'items' => ['Oneiric Shard' => [['60 Oneiric Shards', 15500], ['330 Oneiric Shards', 77900], ['1090 Oneiric Shards', 239000]], 'Pass' => [['Express Supply Pass', 77900]]]],
-                    ['name' => 'Mobile Legends Brazil', 'slug' => 'mobile-legends-brazil', 'publisher' => 'Moonton', 'image' => 'mobile-legends-brazil.webp', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
-                    ['name' => 'Mobile Legends Philippines', 'slug' => 'mobile-legends-philippines', 'publisher' => 'Moonton', 'image' => 'mobile-legends-philippines.webp', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
-                    ['name' => 'Mobile Legends Malaysia', 'slug' => 'mobile-legends-malaysia', 'publisher' => 'Moonton', 'image' => 'mobile-legends-malaysia.webp', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
-                    ['name' => 'Mobile Legends Türkiye', 'slug' => 'mobile-legends-turkiye', 'publisher' => 'Moonton', 'image' => 'mobile-legends-turkiye.webp', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
-                    ['name' => 'Mobile Legends Thailand', 'slug' => 'mobile-legends-thailand', 'publisher' => 'Moonton', 'image' => 'mobile-legends-thailand.webp', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
-                    ['name' => 'Mobile Legends: Adventure', 'slug' => 'mobile-legends-adventure', 'publisher' => 'Moonton', 'image' => 'mobile-legends-adventure.webp', 'fields' => AccountFieldSet::GameId, 'items' => ['Diamonds' => [['60 Diamonds', 14900], ['300 Diamonds', 74000], ['980 Diamonds', 239000]]]],
-                    ['name' => 'Free Fire Malaysia', 'slug' => 'free-fire-malaysia', 'publisher' => 'Garena', 'image' => 'free-fire-malaysia.webp', 'fields' => AccountFieldSet::GameId, 'items' => ['Diamonds' => [['25 Diamonds', 5200], ['100 Diamonds', 19900], ['310 Diamonds', 59000], ['520 Diamonds', 97000]]]],
+                    ['name' => 'Mobile Legends Brazil', 'slug' => 'mobile-legends-brazil', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Mobile Legends Philippines', 'slug' => 'mobile-legends-philippines', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Mobile Legends Malaysia', 'slug' => 'mobile-legends-malaysia', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Mobile Legends Türkiye', 'slug' => 'mobile-legends-turkiye', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Mobile Legends Thailand', 'slug' => 'mobile-legends-thailand', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameIdZone, 'description' => $mlbbHowTo, 'items' => $mlbb],
+                    ['name' => 'Mobile Legends: Adventure', 'slug' => 'mobile-legends-adventure', 'publisher' => 'Moonton', 'fields' => AccountFieldSet::GameId, 'items' => ['Diamonds' => [['60 Diamonds', 14900], ['300 Diamonds', 74000], ['980 Diamonds', 239000]]]],
+                    ['name' => 'Free Fire Malaysia', 'slug' => 'free-fire-malaysia', 'publisher' => 'Garena', 'fields' => AccountFieldSet::GameId, 'items' => ['Diamonds' => [['25 Diamonds', 5200], ['100 Diamonds', 19900], ['310 Diamonds', 59000], ['520 Diamonds', 97000]]]],
                     ['name' => 'Roblox', 'publisher' => 'Roblox Corporation', 'accent' => '#ef4444', 'fields' => AccountFieldSet::Username, 'items' => ['Robux' => [['80 Robux', 15000], ['400 Robux', 72000], ['800 Robux', 142000], ['1700 Robux', 285000]]]],
                 ],
             ],
@@ -135,12 +139,12 @@ class CatalogSeeder extends Seeder
                 'icon' => 'smartphone',
                 'description' => 'Isi ulang pulsa semua operator, masuk otomatis.',
                 'products' => [
-                    ['name' => 'Pulsa Telkomsel', 'publisher' => 'Telkomsel', 'image' => 'pulsa-telkomsel.webp', 'fields' => AccountFieldSet::Phone, 'popular' => true, 'items' => $pulsa],
-                    ['name' => 'Pulsa Indosat', 'publisher' => 'Indosat Ooredoo', 'image' => 'pulsa-indosat.webp', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
-                    ['name' => 'Pulsa XL', 'publisher' => 'XL Axiata', 'image' => 'pulsa-xl.webp', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
-                    ['name' => 'Pulsa Axis', 'publisher' => 'XL Axiata', 'image' => 'pulsa-axis.webp', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
-                    ['name' => 'Pulsa Smartfren', 'publisher' => 'Smartfren', 'image' => 'pulsa-smartfren.webp', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
-                    ['name' => 'Pulsa by.U', 'slug' => 'pulsa-by-u', 'publisher' => 'Telkomsel', 'image' => 'pulsa-byu.webp', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
+                    ['name' => 'Pulsa Telkomsel', 'publisher' => 'Telkomsel', 'fields' => AccountFieldSet::Phone, 'popular' => true, 'items' => $pulsa],
+                    ['name' => 'Pulsa Indosat', 'publisher' => 'Indosat Ooredoo', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
+                    ['name' => 'Pulsa XL', 'publisher' => 'XL Axiata', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
+                    ['name' => 'Pulsa Axis', 'publisher' => 'XL Axiata', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
+                    ['name' => 'Pulsa Smartfren', 'publisher' => 'Smartfren', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
+                    ['name' => 'Pulsa by.U', 'slug' => 'pulsa-by-u', 'publisher' => 'Telkomsel', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
                     ['name' => 'Pulsa Tri', 'publisher' => 'Hutchison 3', 'accent' => '#c026d3', 'fields' => AccountFieldSet::Phone, 'items' => $pulsa],
                 ],
             ],
@@ -179,7 +183,7 @@ class CatalogSeeder extends Seeder
                 'icon' => 'ticket',
                 'description' => 'Langganan aplikasi dan voucher digital.',
                 'products' => [
-                    ['name' => 'Netflix', 'publisher' => 'Netflix', 'image' => 'netflix.webp', 'fields' => AccountFieldSet::Email, 'description' => 'Kode voucher dikirim ke invoice dan email kamu.', 'items' => ['Voucher' => [['Netflix 1 Bulan Mobile', 54000], ['Netflix 1 Bulan Basic', 65000], ['Netflix 1 Bulan Standard', 120000]]]],
+                    ['name' => 'Netflix', 'publisher' => 'Netflix', 'fields' => AccountFieldSet::Email, 'description' => 'Kode voucher dikirim ke invoice dan email kamu.', 'items' => ['Voucher' => [['Netflix 1 Bulan Mobile', 54000], ['Netflix 1 Bulan Basic', 65000], ['Netflix 1 Bulan Standard', 120000]]]],
                     ['name' => 'Spotify Premium', 'publisher' => 'Spotify', 'accent' => '#22c55e', 'fields' => AccountFieldSet::Email, 'items' => ['Voucher' => [['Premium 1 Bulan', 54990], ['Premium 3 Bulan', 164970]]]],
                     ['name' => 'Google Play', 'publisher' => 'Google', 'accent' => '#10b981', 'fields' => AccountFieldSet::Email, 'items' => ['Gift Card' => [['Voucher 20.000', 21000], ['Voucher 50.000', 51500], ['Voucher 100.000', 102000], ['Voucher 300.000', 304000]]]],
                 ],

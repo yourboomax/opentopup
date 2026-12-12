@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 /**
  * Image paths are stored relative to the public/ folder, for example
- * "images/demo/products/valorant.webp" for bundled demo art or
+ * "images/demo/covers/valorant.webp" for bundled demo covers or
  * "storage/uploads/products/x.webp" for admin uploads.
  *
  * Building the URL with asset() keeps images working when the app lives in a
