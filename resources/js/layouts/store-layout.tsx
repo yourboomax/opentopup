@@ -61,7 +61,12 @@ function Announcement() {
                     <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 text-xs font-medium sm:px-6 sm:text-sm lg:px-8">
                         <Megaphone className="size-4 shrink-0" />
                         <p className="flex-1">{store.announcement}</p>
-                        <button type="button" onClick={() => setHidden(true)} aria-label="Dismiss" className="opacity-80 hover:opacity-100">
+                        <button
+                            type="button"
+                            onClick={() => setHidden(true)}
+                            aria-label="Dismiss"
+                            className="opacity-80 hover:opacity-100"
+                        >
                             <X className="size-4" />
                         </button>
                     </div>

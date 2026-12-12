@@ -40,7 +40,15 @@ interface Props {
         expires_at: string | null;
         product: { id: number; name: string; slug: string; image_url: string | null } | null;
         events: { id: number; status: OrderStatus | null; message: string; actor: string; created_at: string }[];
-        webhook_calls: { id: number; type: string; driver: string; signature_valid: boolean; processed: boolean; error: string | null; created_at: string }[];
+        webhook_calls: {
+            id: number;
+            type: string;
+            driver: string;
+            signature_valid: boolean;
+            processed: boolean;
+            error: string | null;
+            created_at: string;
+        }[];
     };
     transitions: Option[];
     canRetry: boolean;
@@ -52,7 +60,10 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        form.patch(route('admin.orders.status', { order: order.invoice }), { preserveScroll: true, onSuccess: () => form.reset('note') });
+        form.patch(route('admin.orders.status', { order: order.invoice }), {
+            preserveScroll: true,
+            onSuccess: () => form.reset('note'),
+        });
     };
 
     return (
@@ -67,7 +78,12 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                             <ArrowLeft className="size-4" />
                             Orders
                         </ButtonLink>
-                        <a href={route('invoices.show', { order: order.invoice })} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-white dark:text-slate-300 dark:ring-white/10">
+                        <a
+                            href={route('invoices.show', { order: order.invoice })}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-white dark:text-slate-300 dark:ring-white/10"
+                        >
                             Public invoice
                             <ExternalLink className="size-4" />
                         </a>
@@ -80,7 +96,14 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                     <Panel>
                         <div className="flex flex-wrap items-center gap-4">
                             <div className="h-20 w-14 shrink-0 overflow-hidden rounded-xl">
-                                <ProductCover product={{ name: order.product_name, image_url: order.product?.image_url ?? null, accent_color: null }} compact />
+                                <ProductCover
+                                    product={{
+                                        name: order.product_name,
+                                        image_url: order.product?.image_url ?? null,
+                                        accent_color: null,
+                                    }}
+                                    compact
+                                />
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className="text-lg font-bold">{order.product_name}</p>
@@ -133,7 +156,12 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                         <ol className="space-y-4">
                             {order.events.map((event) => (
                                 <li key={event.id} className="flex gap-3">
-                                    <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', event.status ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-600')} />
+                                    <span
+                                        className={cn(
+                                            'mt-1.5 size-2 shrink-0 rounded-full',
+                                            event.status ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-600',
+                                        )}
+                                    />
                                     <div>
                                         <p className="text-sm font-medium">{event.message}</p>
                                         <p className="text-xs text-slate-500">
@@ -158,8 +186,12 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                                         <span className="font-medium">
                                             {call.type} from {call.driver}
                                         </span>
-                                        <span className="text-slate-500">{call.error ?? (call.processed ? 'processed' : 'received')}</span>
-                                        <span className="ml-auto text-xs text-slate-400">{formatDateTime(call.created_at, 'en')}</span>
+                                        <span className="text-slate-500">
+                                            {call.error ?? (call.processed ? 'processed' : 'received')}
+                                        </span>
+                                        <span className="ml-auto text-xs text-slate-400">
+                                            {formatDateTime(call.created_at, 'en')}
+                                        </span>
                                     </li>
                                 ))}
                             </ul>
@@ -174,7 +206,10 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                         ) : (
                             <form onSubmit={submit} className="space-y-4">
                                 <Field label="New status" error={form.errors.status}>
-                                    <Select value={form.data.status} onChange={(event) => form.setData('status', event.target.value)}>
+                                    <Select
+                                        value={form.data.status}
+                                        onChange={(event) => form.setData('status', event.target.value)}
+                                    >
                                         {transitions.map((option) => (
                                             <option key={option.value} value={option.value}>
                                                 {option.label}
@@ -183,7 +218,11 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                                     </Select>
                                 </Field>
                                 <Field label="Internal note" error={form.errors.note} hint="Only admins see this.">
-                                    <Textarea value={form.data.note} onChange={(event) => form.setData('note', event.target.value)} maxLength={250} />
+                                    <Textarea
+                                        value={form.data.note}
+                                        onChange={(event) => form.setData('note', event.target.value)}
+                                        maxLength={250}
+                                    />
                                 </Field>
                                 {form.data.status === 'paid' && (
                                     <p className="rounded-xl bg-sky-50 p-3 text-xs text-sky-800 dark:bg-sky-500/10 dark:text-sky-200">
@@ -204,7 +243,13 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                                     <Button
                                         variant="secondary"
                                         className="w-full"
-                                        onClick={() => router.post(route('admin.orders.retry', { order: order.invoice }), {}, { preserveScroll: true })}
+                                        onClick={() =>
+                                            router.post(
+                                                route('admin.orders.retry', { order: order.invoice }),
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        }
                                     >
                                         <Send className="size-4" />
                                         Send to provider again
@@ -214,13 +259,22 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                                     <Button
                                         variant="secondary"
                                         className="w-full"
-                                        onClick={() => router.post(route('admin.orders.check', { order: order.invoice }), {}, { preserveScroll: true })}
+                                        onClick={() =>
+                                            router.post(
+                                                route('admin.orders.check', { order: order.invoice }),
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        }
                                     >
                                         <RefreshCw className="size-4" />
                                         Ask provider for status
                                     </Button>
                                 )}
-                                <p className="text-xs text-slate-500">Check the supplier dashboard before resending a failed order, so it is not bought twice.</p>
+                                <p className="text-xs text-slate-500">
+                                    Check the supplier dashboard before resending a failed order, so it is not bought
+                                    twice.
+                                </p>
                             </div>
                         </Panel>
                     )}
@@ -232,7 +286,17 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
 
 OrderShow.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
-function Detail({ label, children, mono, copy }: { label: string; children: ReactNode; mono?: boolean; copy?: string }) {
+function Detail({
+    label,
+    children,
+    mono,
+    copy,
+}: {
+    label: string;
+    children: ReactNode;
+    mono?: boolean;
+    copy?: string;
+}) {
     return (
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 dark:border-white/5">
             <dt className="text-slate-500 capitalize">{label}</dt>
@@ -248,7 +312,14 @@ function Amount({ label, value, strong }: { label: string; value: number; strong
     return (
         <div>
             <dt className="text-xs text-slate-500">{label}</dt>
-            <dd className={cn('mt-0.5 tabular-nums', strong ? 'text-lg font-extrabold text-brand-600 dark:text-brand-400' : 'font-semibold')}>{rupiah(value)}</dd>
+            <dd
+                className={cn(
+                    'mt-0.5 tabular-nums',
+                    strong ? 'text-lg font-extrabold text-brand-600 dark:text-brand-400' : 'font-semibold',
+                )}
+            >
+                {rupiah(value)}
+            </dd>
         </div>
     );
 }

@@ -34,7 +34,11 @@ export default function Error({ status, store }: Props) {
             <Head title={title} />
             <div className="relative grid min-h-screen place-items-center overflow-hidden px-6">
                 <div className="absolute top-1/4 left-1/2 h-96 w-[700px] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[120px]" />
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative text-center">
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="relative text-center"
+                >
                     <p className="bg-gradient-to-br from-brand-500 to-accent-500 bg-clip-text text-8xl font-black tracking-tighter text-transparent sm:text-9xl">
                         {status}
                     </p>

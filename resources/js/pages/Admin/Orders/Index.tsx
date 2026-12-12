@@ -61,9 +61,18 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row dark:border-white/5">
                     <div className="relative flex-1">
                         <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
-                        <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Invoice, phone, email or product" className="pl-10" />
+                        <Input
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            placeholder="Invoice, phone, email or product"
+                            className="pl-10"
+                        />
                     </div>
-                    <Select value={filters.status ?? ''} onChange={(event) => apply({ status: event.target.value })} className="sm:w-56">
+                    <Select
+                        value={filters.status ?? ''}
+                        onChange={(event) => apply({ status: event.target.value })}
+                        className="sm:w-56"
+                    >
                         <option value="">All statuses</option>
                         {statuses.map((status) => (
                             <option key={status.value} value={status.value}>
@@ -89,7 +98,10 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                         {orders.data.map((order) => (
                             <tr key={order.id}>
                                 <td>
-                                    <Link href={route('admin.orders.show', { order: order.invoice })} className="font-mono text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                                    <Link
+                                        href={route('admin.orders.show', { order: order.invoice })}
+                                        className="font-mono text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                                    >
                                         {order.invoice}
                                     </Link>
                                 </td>
@@ -103,7 +115,9 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                                 <td>
                                     <StatusBadge status={order.status} label={labels[order.status] ?? order.status} />
                                 </td>
-                                <td className="whitespace-nowrap text-slate-500">{formatDateTime(order.created_at, 'en')}</td>
+                                <td className="whitespace-nowrap text-slate-500">
+                                    {formatDateTime(order.created_at, 'en')}
+                                </td>
                             </tr>
                         ))}
                         {orders.data.length === 0 && <EmptyRow colSpan={7}>No orders match these filters.</EmptyRow>}

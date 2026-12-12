@@ -69,7 +69,9 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
                             <X className="size-5" />
                         </button>
                         {title && <h2 className="pr-8 text-lg font-bold tracking-tight">{title}</h2>}
-                        {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
+                        {description && (
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
+                        )}
                         <div className={title ? 'mt-5' : undefined}>{children}</div>
                     </motion.div>
                 </div>

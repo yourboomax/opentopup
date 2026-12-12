@@ -48,7 +48,9 @@ export function ProductTile({ product, rank }: { product: Product; rank?: number
             </div>
             <div className="min-w-0 flex-1">
                 {rank !== undefined && (
-                    <span className="text-[11px] font-bold tracking-wider text-brand-600 dark:text-brand-400">#{rank}</span>
+                    <span className="text-[11px] font-bold tracking-wider text-brand-600 dark:text-brand-400">
+                        #{rank}
+                    </span>
                 )}
                 <p className="truncate font-semibold text-slate-900 dark:text-white">{product.name}</p>
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">{product.publisher}</p>

@@ -2,7 +2,17 @@ import { CopyButton } from '@/components/ui/copy-button';
 import { useT } from '@/lib/i18n';
 import { useShared } from '@/lib/utils';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, CreditCard, GitFork, Network, QrCode, Scale, ShieldCheck, Terminal, Webhook } from 'lucide-react';
+import {
+    ArrowUpRight,
+    CreditCard,
+    GitFork,
+    Network,
+    QrCode,
+    Scale,
+    ShieldCheck,
+    Terminal,
+    Webhook,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -50,7 +60,9 @@ function CloneRepo({ url }: { url: string }) {
                             {t('Like this store? Clone it and make it yours.')}
                         </h2>
                         <p className="mt-3 max-w-lg text-slate-300">
-                            {t('Laravel 12, React, Inertia and Tailwind. Checkout, invoices, admin panel, payment gateways and H2H providers are all included.')}
+                            {t(
+                                'Laravel 12, React, Inertia and Tailwind. Checkout, invoices, admin panel, payment gateways and H2H providers are all included.',
+                            )}
                         </p>
                         <div className="mt-6 flex flex-wrap gap-3">
                             <a
@@ -105,10 +117,17 @@ function Partner() {
     return (
         <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
-                <p className="text-xs font-bold tracking-[0.2em] text-brand-600 uppercase dark:text-brand-400">{t('Powered by :name', { name: partner.name })}</p>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Stock and payments for your own top up store')}</h2>
+                <p className="text-xs font-bold tracking-[0.2em] text-brand-600 uppercase dark:text-brand-400">
+                    {t('Powered by :name', { name: partner.name })}
+                </p>
+                <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    {t('Stock and payments for your own top up store')}
+                </h2>
                 <p className="mx-auto mt-2 max-w-2xl text-slate-500 dark:text-slate-400">
-                    {t('Every product in this demo comes live from the :name catalog. Plug the same API into your store.', { name: partner.name })}
+                    {t(
+                        'Every product in this demo comes live from the :name catalog. Plug the same API into your store.',
+                        { name: partner.name },
+                    )}
                 </p>
             </div>
 
@@ -116,9 +135,14 @@ function Partner() {
                 <PartnerCard
                     icon={<Network className="size-6" />}
                     title={t('H2H supplier API')}
-                    text={t('Games, pulsa, PLN tokens and premium apps at reseller prices. Orders go through one API, the result comes back by webhook.')}
+                    text={t(
+                        'Games, pulsa, PLN tokens and premium apps at reseller prices. Orders go through one API, the result comes back by webhook.',
+                    )}
                     points={[
-                        { icon: <ShieldCheck className="size-4" />, label: t('Free Development mode with test balance') },
+                        {
+                            icon: <ShieldCheck className="size-4" />,
+                            label: t('Free Development mode with test balance'),
+                        },
                         { icon: <Webhook className="size-4" />, label: t('Signed webhooks and nickname check') },
                     ]}
                     primary={{ label: t('See the H2H API'), href: partner.api_url }}
@@ -127,7 +151,9 @@ function Partner() {
                 <PartnerCard
                     icon={<CreditCard className="size-6" />}
                     title={t('Ready to use payment gateway')}
-                    text={t('Accept QRIS, virtual accounts, convenience stores and e-wallets without registering your own merchant account.')}
+                    text={t(
+                        'Accept QRIS, virtual accounts, convenience stores and e-wallets without registering your own merchant account.',
+                    )}
                     points={[
                         { icon: <QrCode className="size-4" />, label: t('Payments are checked automatically') },
                         { icon: <ShieldCheck className="size-4" />, label: t('No merchant paperwork to wait for') },
@@ -171,7 +197,10 @@ function PartnerCard({
             <p className="relative mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{text}</p>
             <ul className="relative mt-4 space-y-2">
                 {points.map((point) => (
-                    <li key={point.label} className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <li
+                        key={point.label}
+                        className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300"
+                    >
                         <span className="text-emerald-500">{point.icon}</span>
                         {point.label}
                     </li>

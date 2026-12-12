@@ -26,7 +26,12 @@ const navigation: { label: string; route: string; match: string; icon: LucideIco
     { label: 'Orders', route: 'admin.orders.index', match: 'admin.orders.*', icon: ReceiptText },
     { label: 'Products', route: 'admin.products.index', match: 'admin.products.*', icon: Package },
     { label: 'Categories', route: 'admin.categories.index', match: 'admin.categories.*', icon: FolderTree },
-    { label: 'Payment methods', route: 'admin.payment-methods.index', match: 'admin.payment-methods.*', icon: CreditCard },
+    {
+        label: 'Payment methods',
+        route: 'admin.payment-methods.index',
+        match: 'admin.payment-methods.*',
+        icon: CreditCard,
+    },
     { label: 'Banners', route: 'admin.banners.index', match: 'admin.banners.*', icon: GalleryHorizontalEnd },
     { label: 'Settings', route: 'admin.settings.edit', match: 'admin.settings.*', icon: Settings },
 ];

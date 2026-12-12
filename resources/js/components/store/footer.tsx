@@ -41,7 +41,10 @@ export function Footer() {
                     <h3 className="text-sm font-bold">{t('Store')}</h3>
                     <ul className="mt-4 space-y-2.5 text-sm text-slate-500 dark:text-slate-400">
                         <li>
-                            <Link href={route('home')} className="transition hover:text-brand-600 dark:hover:text-brand-400">
+                            <Link
+                                href={route('home')}
+                                className="transition hover:text-brand-600 dark:hover:text-brand-400"
+                            >
                                 {t('All products')}
                             </Link>
                         </li>
@@ -93,7 +96,12 @@ export function Footer() {
                     <>
                         {' '}
                         {t('Demo catalog by')}{' '}
-                        <a href={showcase.partner.url} target="_blank" rel="noreferrer" className="font-semibold hover:text-brand-600">
+                        <a
+                            href={showcase.partner.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold hover:text-brand-600"
+                        >
                             {showcase.partner.name}
                         </a>
                         .

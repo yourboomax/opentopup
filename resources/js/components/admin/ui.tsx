@@ -7,7 +7,15 @@ import { Link } from '@inertiajs/react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+export function PageHeader({
+    title,
+    description,
+    actions,
+}: {
+    title: string;
+    description?: string;
+    actions?: ReactNode;
+}) {
     return (
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -19,9 +27,26 @@ export function PageHeader({ title, description, actions }: { title: string; des
     );
 }
 
-export function Panel({ title, actions, children, className, padded = true }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; padded?: boolean }) {
+export function Panel({
+    title,
+    actions,
+    children,
+    className,
+    padded = true,
+}: {
+    title?: ReactNode;
+    actions?: ReactNode;
+    children: ReactNode;
+    className?: string;
+    padded?: boolean;
+}) {
     return (
-        <section className={cn('rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-white/[0.03] dark:ring-white/10', className)}>
+        <section
+            className={cn(
+                'rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-white/[0.03] dark:ring-white/10',
+                className,
+            )}
+        >
             {(title || actions) && (
                 <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/5">
                     <h2 className="font-bold">{title}</h2>
@@ -36,7 +61,7 @@ export function Panel({ title, actions, children, className, padded = true }: { 
 export function Table({ children }: { children: ReactNode }) {
     return (
         <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3 [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-wide [&_th]:text-slate-500 [&_th]:uppercase [&_tbody_tr]:border-t [&_tbody_tr]:border-slate-100 [&_tbody_tr:hover]:bg-slate-50/70 dark:[&_tbody_tr]:border-white/5 dark:[&_tbody_tr:hover]:bg-white/[0.02] dark:[&_th]:text-slate-400">
+            <table className="w-full text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-slate-100 dark:[&_tbody_tr]:border-white/5 [&_tbody_tr:hover]:bg-slate-50/70 dark:[&_tbody_tr:hover]:bg-white/[0.02] [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3 [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-wide [&_th]:text-slate-500 [&_th]:uppercase dark:[&_th]:text-slate-400">
                 {children}
             </table>
         </div>
@@ -72,9 +97,11 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
                             preserveScroll
                             className={cn(
                                 'grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs font-semibold transition',
-                                link.active ? 'bg-brand-500 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10',
+                                link.active
+                                    ? 'bg-brand-500 text-white'
+                                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10',
                             )}
->
+                        >
                             {link.label.replace('&laquo;', '‹').replace('&raquo;', '›')}
                         </Link>
                     ) : null,
@@ -86,8 +113,15 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
 
 export function ActiveDot({ active }: { active: boolean }) {
     return (
-        <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400')}>
-            <span className={cn('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600')} />
+        <span
+            className={cn(
+                'inline-flex items-center gap-1.5 text-xs font-semibold',
+                active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400',
+            )}
+        >
+            <span
+                className={cn('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600')}
+            />
             {active ? 'Active' : 'Hidden'}
         </span>
     );
@@ -134,7 +168,11 @@ export function ImageInput({
                         aspect,
                     )}
                 >
-                    {preview ? <img src={preview} alt="" className="size-full object-cover" /> : <ImagePlus className="size-6 text-slate-400" />}
+                    {preview ? (
+                        <img src={preview} alt="" className="size-full object-cover" />
+                    ) : (
+                        <ImagePlus className="size-6 text-slate-400" />
+                    )}
                     <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -169,7 +207,17 @@ export function ImageInput({
     );
 }
 
-export function ConfirmDelete({ title, description, onConfirm, children }: { title: string; description: string; onConfirm: () => void; children: (open: () => void) => ReactNode }) {
+export function ConfirmDelete({
+    title,
+    description,
+    onConfirm,
+    children,
+}: {
+    title: string;
+    description: string;
+    onConfirm: () => void;
+    children: (open: () => void) => ReactNode;
+}) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -195,10 +243,24 @@ export function ConfirmDelete({ title, description, onConfirm, children }: { tit
     );
 }
 
-export function IconButton({ label, onClick, href, danger, children }: { label: string; onClick?: () => void; href?: string; danger?: boolean; children: ReactNode }) {
+export function IconButton({
+    label,
+    onClick,
+    href,
+    danger,
+    children,
+}: {
+    label: string;
+    onClick?: () => void;
+    href?: string;
+    danger?: boolean;
+    children: ReactNode;
+}) {
     const className = cn(
         'grid size-8 place-items-center rounded-lg text-slate-500 transition',
-        danger ? 'hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10' : 'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white',
+        danger
+            ? 'hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10'
+            : 'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white',
     );
 
     if (href) {

@@ -60,23 +60,41 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                     footer={`${rupiah(stats.revenue_30)} in 30 days`}
                     trend={stats.revenue_trend}
                 />
-                <Stat icon={<ShoppingBag className="size-5" />} label="Orders today" value={String(stats.orders_today)} footer="All statuses" />
+                <Stat
+                    icon={<ShoppingBag className="size-5" />}
+                    label="Orders today"
+                    value={String(stats.orders_today)}
+                    footer="All statuses"
+                />
                 <Stat
                     icon={<Clock3 className="size-5" />}
                     label="Waiting for payment"
                     value={String(stats.awaiting_payment)}
                     footer={
-                        <Link href={route('admin.orders.index', { status: 'pending' })} className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                        <Link
+                            href={route('admin.orders.index', { status: 'pending' })}
+                            className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                        >
                             View orders
                         </Link>
                     }
                 />
                 <Stat
-                    icon={stats.needs_attention > 0 ? <AlertTriangle className="size-5" /> : <CircleCheck className="size-5" />}
+                    icon={
+                        stats.needs_attention > 0 ? (
+                            <AlertTriangle className="size-5" />
+                        ) : (
+                            <CircleCheck className="size-5" />
+                        )
+                    }
                     label="Needs attention"
                     value={String(stats.needs_attention)}
                     tone={stats.needs_attention > 0 ? 'warn' : 'ok'}
-                    footer={stats.success_rate === null ? 'No deliveries yet' : `${stats.success_rate}% delivered successfully`}
+                    footer={
+                        stats.success_rate === null
+                            ? 'No deliveries yet'
+                            : `${stats.success_rate}% delivered successfully`
+                    }
                 />
             </div>
 
@@ -91,7 +109,9 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                             <li key={product.product_name}>
                                 <div className="flex justify-between gap-3 text-sm">
                                     <span className="truncate font-semibold">{product.product_name}</span>
-                                    <span className="shrink-0 text-slate-500 tabular-nums">{rupiah(Number(product.revenue))}</span>
+                                    <span className="shrink-0 text-slate-500 tabular-nums">
+                                        {rupiah(Number(product.revenue))}
+                                    </span>
                                 </div>
                                 <div className="mt-1.5 flex items-center gap-3">
                                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/5">
@@ -102,7 +122,9 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                                             className="h-full rounded-full bg-brand-500"
                                         />
                                     </div>
-                                    <span className="w-16 text-right text-xs text-slate-400">{product.orders} orders</span>
+                                    <span className="w-16 text-right text-xs text-slate-400">
+                                        {product.orders} orders
+                                    </span>
                                 </div>
                             </li>
                         ))}
@@ -116,7 +138,10 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                 className="mt-6"
                 padded={false}
                 actions={
-                    <Link href={route('admin.orders.index')} className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                    <Link
+                        href={route('admin.orders.index')}
+                        className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                    >
                         All orders
                     </Link>
                 }
@@ -135,7 +160,10 @@ export default function Dashboard({ stats, chart, topProducts, recentOrders }: P
                         {recentOrders.map((order) => (
                             <tr key={order.id}>
                                 <td>
-                                    <Link href={route('admin.orders.show', { order: order.invoice })} className="font-mono text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                                    <Link
+                                        href={route('admin.orders.show', { order: order.invoice })}
+                                        className="font-mono text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                                    >
                                         {order.invoice}
                                     </Link>
                                 </td>
@@ -198,7 +226,12 @@ function Stat({
             <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums">{value}</p>
             <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 {trend !== undefined && trend !== null && (
-                    <span className={cn('inline-flex items-center font-semibold', trend >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
+                    <span
+                        className={cn(
+                            'inline-flex items-center font-semibold',
+                            trend >= 0 ? 'text-emerald-600' : 'text-rose-600',
+                        )}
+                    >
                         {trend >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
                         {Math.abs(trend)}%
                     </span>

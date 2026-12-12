@@ -78,7 +78,12 @@ export default function CategoriesIndex({ categories, icons }: { categories: Cat
                                         <ConfirmDelete
                                             title={`Delete ${category.name}?`}
                                             description="Only empty categories can be deleted."
-                                            onConfirm={() => router.delete(route('admin.categories.destroy', { category: category.id }), { preserveScroll: true })}
+                                            onConfirm={() =>
+                                                router.delete(
+                                                    route('admin.categories.destroy', { category: category.id }),
+                                                    { preserveScroll: true },
+                                                )
+                                            }
                                         >
                                             {(open) => (
                                                 <IconButton label="Delete" onClick={open} danger>
@@ -107,7 +112,17 @@ export default function CategoriesIndex({ categories, icons }: { categories: Cat
 
 CategoriesIndex.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
-function CategoryModal({ category, icons, open, onClose }: { category: CategoryRow | null; icons: string[]; open: boolean; onClose: () => void }) {
+function CategoryModal({
+    category,
+    icons,
+    open,
+    onClose,
+}: {
+    category: CategoryRow | null;
+    icons: string[];
+    open: boolean;
+    onClose: () => void;
+}) {
     const form = useForm({
         name: category?.name ?? '',
         slug: category?.slug ?? '',
@@ -133,10 +148,18 @@ function CategoryModal({ category, icons, open, onClose }: { category: CategoryR
             <form onSubmit={submit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Name" error={form.errors.name}>
-                        <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} autoFocus />
+                        <Input
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                            autoFocus
+                        />
                     </Field>
                     <Field label="Slug" error={form.errors.slug}>
-                        <Input value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} placeholder="from the name" />
+                        <Input
+                            value={form.data.slug}
+                            onChange={(e) => form.setData('slug', e.target.value)}
+                            placeholder="from the name"
+                        />
                     </Field>
                 </div>
                 <Field label="Icon" error={form.errors.icon}>
@@ -148,7 +171,9 @@ function CategoryModal({ category, icons, open, onClose }: { category: CategoryR
                                 onClick={() => form.setData('icon', icon)}
                                 className={cn(
                                     'grid aspect-square place-items-center rounded-xl ring-1 transition',
-                                    form.data.icon === icon ? 'bg-brand-50 text-brand-600 ring-2 ring-brand-500 dark:bg-brand-500/15' : 'ring-slate-200 hover:ring-brand-300 dark:ring-white/10',
+                                    form.data.icon === icon
+                                        ? 'bg-brand-50 text-brand-600 ring-2 ring-brand-500 dark:bg-brand-500/15'
+                                        : 'ring-slate-200 hover:ring-brand-300 dark:ring-white/10',
                                 )}
                                 aria-label={icon}
                             >
@@ -158,14 +183,27 @@ function CategoryModal({ category, icons, open, onClose }: { category: CategoryR
                     </div>
                 </Field>
                 <Field label="Description" error={form.errors.description}>
-                    <Input value={form.data.description} onChange={(e) => form.setData('description', e.target.value)} maxLength={255} />
+                    <Input
+                        value={form.data.description}
+                        onChange={(e) => form.setData('description', e.target.value)}
+                        maxLength={255}
+                    />
                 </Field>
                 <div className="grid items-end gap-4 sm:grid-cols-2">
                     <Field label="Sort order" error={form.errors.sort_order}>
-                        <Input type="number" min={0} value={form.data.sort_order} onChange={(e) => form.setData('sort_order', Number(e.target.value))} />
+                        <Input
+                            type="number"
+                            min={0}
+                            value={form.data.sort_order}
+                            onChange={(e) => form.setData('sort_order', Number(e.target.value))}
+                        />
                     </Field>
                     <div className="pb-2.5">
-                        <Switch checked={form.data.is_active} onChange={(value) => form.setData('is_active', value)} label="Active" />
+                        <Switch
+                            checked={form.data.is_active}
+                            onChange={(value) => form.setData('is_active', value)}
+                            label="Active"
+                        />
                     </div>
                 </div>
                 <div className="flex justify-end gap-3 pt-2">

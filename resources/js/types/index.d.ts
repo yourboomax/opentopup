@@ -38,14 +38,7 @@ export interface SharedProps {
 }
 
 export type OrderStatus =
-    | 'pending'
-    | 'paid'
-    | 'processing'
-    | 'completed'
-    | 'failed'
-    | 'expired'
-    | 'cancelled'
-    | 'refunded';
+    'pending' | 'paid' | 'processing' | 'completed' | 'failed' | 'expired' | 'cancelled' | 'refunded';
 
 export type PaymentGroup = 'qris' | 'ewallet' | 'virtual_account' | 'bank_transfer' | 'retail';
 
