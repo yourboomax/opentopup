@@ -221,6 +221,17 @@ class Order extends Model
     }
 
     /**
+     * In delivery for over a minute, so the webhook may not come. Orders
+     * stuck for days are left to an admin instead of polled forever.
+     */
+    #[Scope]
+    protected function awaitingSupplier(Builder $query): void
+    {
+        $query->where('status', OrderStatus::Processing)
+            ->whereBetween('paid_at', [now()->subDays(2), now()->subMinute()]);
+    }
+
+    /**
      * Paid but not delivered yet, or delivery failed. These need an eye.
      */
     #[Scope]

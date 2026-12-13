@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Schedule;
 // it, unpaid orders still expire the moment someone opens their invoice.
 Schedule::command('orders:expire')->everyMinute()->withoutOverlapping();
 
+// Catches supplier results whose webhook never arrived, see RefreshProcessingOrders.
+Schedule::command('orders:refresh')->everyMinute()->withoutOverlapping();
+
 // Keeps supplier prices current, so a price rise at Omnisaku never turns
 // into failed orders. See fulfillment.sync.schedule.
 $catalogSync = config('fulfillment.sync.schedule');

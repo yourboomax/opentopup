@@ -145,14 +145,22 @@ class OmnisakuProvider implements FulfillmentProvider
 
     /**
      * Digital products deliver account details in "accounts" instead of a
-     * serial number in "note".
+     * serial number in "note". They go to the buyer as readable text, for
+     * example "Username: a@b.c, Password: x".
      *
      * @param  array<string, mixed>  $data
      */
     private function serial(array $data, ?string $note): ?string
     {
         if (! empty($data['accounts']) && is_array($data['accounts'])) {
-            return mb_substr((string) json_encode($data['accounts'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 250);
+            $accounts = array_map(fn ($account) => implode(', ', array_filter([
+                filled($account['username'] ?? null) ? __('Username').': '.$account['username'] : null,
+                filled($account['password'] ?? null) ? __('Password').': '.$account['password'] : null,
+                filled($account['code'] ?? null) ? __('Code').': '.$account['code'] : null,
+                filled($account['notes'] ?? null) ? (string) $account['notes'] : null,
+            ])), array_filter($data['accounts'], 'is_array'));
+
+            return mb_substr(implode(' | ', array_filter($accounts)), 0, 250);
         }
 
         return $note !== null ? mb_substr($note, 0, 250) : null;
