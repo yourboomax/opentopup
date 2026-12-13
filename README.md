@@ -87,6 +87,7 @@ Instalasi baru sudah membawa katalog demo sendiri. Tangkapan layar di atas memak
 
 - Dasbor dengan grafik pendapatan, kondisi pesanan dan produk terlaris
 - Pesanan: cari, filter, konfirmasi pembayaran manual, refund, kirim ulang ke supplier, log webhook
+- Member: cari akun pembeli, lihat pesanan dan total belanjanya, hapus akun kalau pembeli memintanya
 - Produk beserta nominal dan flash sale-nya, kategori, metode pembayaran, banner slider utama dan kode promo
 - Halaman: edit FAQ dan halaman legal dalam Markdown, atau tetap pakai teks bawaan
 - Pengaturan: nama toko, logo, warna brand, kontak dan bar pengumuman, langsung tayang tanpa deploy
@@ -188,7 +189,9 @@ php artisan omnisaku:sync --replace
 
 Perintah ini mengimpor sekitar 200 produk dan 2.700 nominal (game, pulsa, token PLN, TV dan aplikasi premium) lengkap dengan gambar, menerapkan markup kamu (`CATALOG_MARKUP_PERCENT`) dan menggantikan katalog demo bawaan. Jalankan lagi kapan saja untuk memperbarui harga. Pilihan yang kamu atur di admin, seperti kategori, status populer dan produk yang disembunyikan, tetap dipertahankan.
 
-Dengan development key atau production key dari akun Omnisaku milikmu sendiri, atur `FULFILLMENT_PROVIDER=omnisaku` dan `ACCOUNT_CHECKER=omnisaku` supaya pesanan yang sudah dibayar dikirim ke Omnisaku dan nickname dicek sungguhan.
+Dengan development key atau production key dari akun Omnisaku milikmu sendiri, atur `FULFILLMENT_PROVIDER=omnisaku` dan `ACCOUNT_CHECKER=omnisaku` supaya pesanan yang sudah dibayar dikirim ke Omnisaku dan nickname dicek sungguhan. Key katalog bersama dari dokumentasi mereka hanya bisa membaca produk, jadi pesanan dan Cek ID akan dijawab `catalog_only`.
+
+Di mode Development (key `osk_test_`), pesanan berstatus diproses selama 30 detik, lalu empat digit terakhir ID menentukan hasilnya: `1111` gagal dan dananya dikembalikan, `3333` tetap diproses, selain itu sukses dengan `SN-TEST`. ID yang berakhiran `0000` tidak ditemukan oleh Cek ID.
 
 ## Konfigurasi
 
@@ -263,6 +266,7 @@ Beberapa keputusan desain yang perlu kamu tahu:
 - **Pesanan menyimpan salinannya sendiri** untuk nama produk, nominal dan metode pembayaran, jadi mengubah atau menghapus data katalog tidak pernah merusak riwayat.
 - **Perubahan status lewat satu tabel** di `OrderStatus::transitions()`. Webhook yang dikirim ulang tidak bisa mengubah pesanan yang dananya sudah dikembalikan menjadi selesai lagi.
 - **Satu pengiriman per pesanan.** `FulfillOrder` mengklaim pesanan dengan row lock sebelum memanggil supplier, dan supplier menerima nomor invoice sebagai referensi.
+- **Webhook yang hilang tidak membuat pesanan tertahan.** `orders:refresh` menanyakan status ke supplier setiap menit untuk pesanan yang masih diproses, sampai dua hari. Hasil yang masih menunggu tidak dicatat di riwayat.
 - **Kolom akun berupa preset di kode** (`AccountFieldSet`), masing-masing dengan validasi ketat, bukan JSON bebas dari database.
 - **Pembeli dan admin tidak pernah berbagi sesi.** Pembeli disimpan di tabel `customers` sendiri dengan guard `customer`, dan kode masuk membuktikan email itu miliknya, jadi pesanan lama dengan email tersebut ikut masuk ke riwayatnya.
 
@@ -352,7 +356,7 @@ Menemukan celah keamanan? Silakan baca [SECURITY.md](SECURITY.md).
 - [ ] HTTPS di semua halaman, `APP_URL` diisi alamat https
 - [ ] Admin memakai email sendiri dan kata sandi yang kuat (`STORE_ADMIN_*` sebelum melakukan seeding, atau `php artisan store:admin`), tidak ada akun yang masih memakai `password`
 - [ ] `QUEUE_CONNECTION=database` dan `php artisan queue:work` terus berjalan (Supervisor atau process manager lain)
-- [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (menandai pesanan yang belum dibayar sebagai kedaluwarsa, memperbarui harga supplier)
+- [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (menandai pesanan yang belum dibayar sebagai kedaluwarsa, memperbarui harga supplier, mengecek pesanan yang masih diproses)
 - [ ] SMTP di `MAIL_*` dengan `MAIL_FROM_ADDRESS` dari domain sendiri, sudah dicek dengan masuk lewat `/login`
 - [ ] Kalau ingin salinan WhatsApp saja: `WHATSAPP_DRIVER=fonnte` dengan `FONNTE_TOKEN`, sudah dicek dengan `php artisan whatsapp:test 08...`
 - [ ] Halaman FAQ, syarat dan ketentuan, kebijakan privasi dan kebijakan refund sudah dibaca dan disesuaikan di Admin > Halaman
@@ -366,7 +370,7 @@ Menemukan celah keamanan? Silakan baca [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-189 test Pest mencakup checkout, rate limit, privasi invoice, setiap signature gateway dan supplier (valid, palsu dan belum dikonfigurasi), webhook yang dikirim ulang, satu pengiriman per pesanan, kuota kode promo dan stok flash sale, email dan pesan WhatsApp kabar pesanan, kode masuk pembeli, sinkronisasi katalog dan aturan akses admin. Secara default test berjalan di SQLite, dan juga lulus di MySQL serta MariaDB.
+197 test Pest mencakup checkout, rate limit, privasi invoice, setiap signature gateway dan supplier (valid, palsu dan belum dikonfigurasi), webhook yang dikirim ulang, satu pengiriman per pesanan, kuota kode promo dan stok flash sale, email dan pesan WhatsApp kabar pesanan, kode masuk pembeli, sinkronisasi katalog dan aturan akses admin. Secara default test berjalan di SQLite, dan juga lulus di MySQL serta MariaDB.
 
 ```bash
 composer run check   # semua yang dijalankan CI, dengan urutan yang sama. Juga jalan sebelum setiap git push.

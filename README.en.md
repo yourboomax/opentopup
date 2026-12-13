@@ -87,6 +87,7 @@ A fresh install ships with its own demo catalog. The screenshots above use the O
 
 - Dashboard with revenue chart, order health and top products
 - Orders: search, filter, confirm manual payments, refunds, resend to the supplier, webhook log
+- Members: search buyer accounts, see their orders and what they spent, delete an account on request
 - Products with their items (nominal) and flash sales, categories, payment methods, hero banners and promo codes
 - Pages: edit the FAQ and legal pages in Markdown, or keep the bundled text
 - Settings: store name, logo, brand colors, contact details and announcement bar, live without a deploy
@@ -188,7 +189,9 @@ php artisan omnisaku:sync --replace
 
 This imports around 200 products and 2,700 items (games, pulsa, PLN tokens, TV and premium apps) with images, applies your markup (`CATALOG_MARKUP_PERCENT`) and replaces the bundled demo catalog. Run it again any time to refresh prices. Admin choices such as category, popularity and hidden products are kept.
 
-With a development or production key from your own Omnisaku account, set `FULFILLMENT_PROVIDER=omnisaku` and `ACCOUNT_CHECKER=omnisaku` to send paid orders to Omnisaku and check nicknames for real.
+With a development or production key from your own Omnisaku account, set `FULFILLMENT_PROVIDER=omnisaku` and `ACCOUNT_CHECKER=omnisaku` to send paid orders to Omnisaku and check nicknames for real. The shared catalog key from their docs only reads products, orders and Check ID answer `catalog_only` with it.
+
+In Development (`osk_test_` keys) orders stay processing for 30 seconds, then the last four digits of the ID decide: `1111` fails and refunds, `3333` stays processing, anything else succeeds with `SN-TEST`. IDs ending in `0000` are not found by Check ID.
 
 ## Configuration
 
@@ -263,6 +266,7 @@ A few decisions worth knowing:
 - **Orders keep their own copy** of product, item and payment method names, so editing or deleting catalog rows never breaks history.
 - **Status changes go through one table** in `OrderStatus::transitions()`. A replayed webhook cannot turn a refunded order back into a completed one.
 - **One delivery per order.** `FulfillOrder` claims the order under a row lock before calling the supplier, and suppliers receive the invoice number as reference.
+- **A lost webhook does not strand an order.** `orders:refresh` asks the supplier every minute about orders still in delivery, for up to two days. Results that are still pending are not written to the timeline.
 - **Account fields are presets in code** (`AccountFieldSet`), each with strict validation, instead of free form JSON from the database.
 - **Buyers and admins never share a session.** Buyers live in their own `customers` table behind the `customer` guard, and a sign in code proves they own the email, so orders placed with it before join their history.
 
@@ -352,7 +356,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 - [ ] HTTPS everywhere, `APP_URL` set to the https address
 - [ ] Admin with your own email and a strong password (`STORE_ADMIN_*` before seeding, or `php artisan store:admin`), no account left on `password`
 - [ ] `QUEUE_CONNECTION=database` and `php artisan queue:work` kept running (Supervisor or a process manager)
-- [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (expires unpaid orders, refreshes supplier prices)
+- [ ] Cron: `* * * * * php /path/to/artisan schedule:run` (expires unpaid orders, refreshes supplier prices, checks orders still in delivery)
 - [ ] SMTP in `MAIL_*` with a real `MAIL_FROM_ADDRESS` on your own domain, checked by signing in at `/login`
 - [ ] Only if you want WhatsApp copies: `WHATSAPP_DRIVER=fonnte` with `FONNTE_TOKEN`, checked with `php artisan whatsapp:test 08...`
 - [ ] FAQ, terms, privacy and refund pages read through and adjusted in Admin > Pages
@@ -366,7 +370,7 @@ Found a vulnerability? Please read [SECURITY.md](SECURITY.md).
 php artisan test
 ```
 
-189 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, order emails and WhatsApp messages, buyer sign in codes, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
+197 Pest tests cover the checkout, rate limits, invoice privacy, every gateway and supplier signature (valid, forged and unconfigured), replayed webhooks, single delivery per order, promo quotas and flash sale stock, order emails and WhatsApp messages, buyer sign in codes, catalog sync and admin access rules. They run on SQLite by default and also pass on MySQL and MariaDB.
 
 ```bash
 composer run check   # everything CI runs, in CI order. Also runs before every git push.
