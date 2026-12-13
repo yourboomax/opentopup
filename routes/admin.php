@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DenominationController;
 use App\Http\Controllers\Admin\OrderController;
@@ -22,6 +23,8 @@ Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.sho
 Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 Route::post('orders/{order}/retry', [OrderController::class, 'retry'])->name('orders.retry');
 Route::post('orders/{order}/check', [OrderController::class, 'check'])->name('orders.check');
+
+Route::resource('customers', CustomerController::class)->only(['index', 'show', 'destroy']);
 
 Route::resource('categories', CategoryController::class)->except(['create', 'show', 'edit']);
 Route::resource('products', ProductController::class)->except('show');

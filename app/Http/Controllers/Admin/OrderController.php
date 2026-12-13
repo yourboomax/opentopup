@@ -24,7 +24,7 @@ class OrderController extends Controller
             ->withStatus($request->validated('status'))
             ->search($request->validated('q'))
             ->latest('id')
-            ->paginate(20, ['id', 'invoice', 'product_name', 'denomination_name', 'payment_method_name', 'contact_phone', 'total', 'status', 'created_at'])
+            ->paginate(20, ['id', 'customer_id', 'invoice', 'product_name', 'denomination_name', 'payment_method_name', 'contact_email', 'contact_phone', 'total', 'status', 'created_at'])
             ->withQueryString();
 
         return Inertia::render('Admin/Orders/Index', [

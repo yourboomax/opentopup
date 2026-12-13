@@ -16,7 +16,9 @@ interface OrderRow {
     product_name: string;
     denomination_name: string;
     payment_method_name: string;
-    contact_phone: string;
+    customer_id: number | null;
+    contact_email: string | null;
+    contact_phone: string | null;
     total: number;
     status: OrderStatus;
     created_at: string;
@@ -115,7 +117,21 @@ export default function OrdersIndex({ orders, filters, statuses }: Props) {
                                     <p className="font-medium">{order.product_name}</p>
                                     <p className="text-xs text-slate-500">{order.denomination_name}</p>
                                 </td>
-                                <td className="font-mono text-xs">{order.contact_phone}</td>
+                                <td className="max-w-56">
+                                    {order.customer_id ? (
+                                        <Link
+                                            href={route('admin.customers.show', { customer: order.customer_id })}
+                                            className="block truncate text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+                                        >
+                                            {order.contact_email}
+                                        </Link>
+                                    ) : (
+                                        <p className="truncate text-sm">{order.contact_email ?? '-'}</p>
+                                    )}
+                                    {order.contact_phone && (
+                                        <p className="font-mono text-xs text-slate-500">{order.contact_phone}</p>
+                                    )}
+                                </td>
                                 <td className="text-slate-600 dark:text-slate-300">{order.payment_method_name}</td>
                                 <td className="font-semibold tabular-nums">{rupiah(order.total)}</td>
                                 <td>

@@ -19,6 +19,7 @@ import {
     ReceiptText,
     Settings,
     TicketPercent,
+    UsersRound,
     X,
     type LucideIcon,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ import { useState, type ReactNode } from 'react';
 const navigation: { label: string; route: string; match: string; icon: LucideIcon }[] = [
     { label: 'Dashboard', route: 'admin.dashboard', match: 'admin.dashboard', icon: LayoutDashboard },
     { label: 'Orders', route: 'admin.orders.index', match: 'admin.orders.*', icon: ReceiptText },
+    { label: 'Members', route: 'admin.customers.index', match: 'admin.customers.*', icon: UsersRound },
     { label: 'Products', route: 'admin.products.index', match: 'admin.products.*', icon: Package },
     { label: 'Categories', route: 'admin.categories.index', match: 'admin.categories.*', icon: FolderTree },
     {

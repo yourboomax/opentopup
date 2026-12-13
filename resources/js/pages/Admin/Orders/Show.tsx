@@ -9,7 +9,7 @@ import { useT } from '@/lib/i18n';
 import { route } from '@/lib/route';
 import { cn, formatDateTime, rupiah, useShared } from '@/lib/utils';
 import type { Option, OrderStatus } from '@/types';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ExternalLink, RefreshCw, Send, ShieldAlert, ShieldCheck } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 
@@ -25,6 +25,7 @@ interface Props {
         account_data: Record<string, string>;
         contact_phone: string | null;
         contact_email: string | null;
+        customer_id: number | null;
         price: number;
         discount: number;
         promo_code: string | null;
@@ -145,6 +146,14 @@ export default function OrderShow({ order, transitions, canRetry, canCheck }: Pr
                             ))}
                             <Detail label={t('Email')} copy={order.contact_email ?? undefined}>
                                 {order.contact_email ?? t('Not given')}
+                                {order.customer_id && (
+                                    <Link
+                                        href={route('admin.customers.show', { customer: order.customer_id })}
+                                        className="ml-2 text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                                    >
+                                        {t('Member')}
+                                    </Link>
+                                )}
                             </Detail>
                             <Detail label={t('WhatsApp')} mono copy={order.contact_phone ?? undefined}>
                                 {order.contact_phone ?? t('Not given')}
