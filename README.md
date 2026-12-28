@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" width="126" alt="OpenTopup">
+
 # OpenTopup
 
 **Toko top up open source yang benar-benar siap dipakai jualan.**
@@ -21,6 +23,14 @@ panel admin, serta payment gateway dan supplier H2H yang tinggal dipasang.
 ![Beranda](docs/screenshots/home.png)
 
 </div>
+
+## Ringkasan PRD
+
+Pembeli perlu mengetahui tujuan, nominal dan biaya sebelum membayar. Setelah checkout, invoice membedakan pembayaran yang sudah diterima dari pesanan yang sudah terkirim. Pengelola dapat mencoba kedua tahap dengan driver demo tanpa melakukan transaksi nyata.
+
+- [Kebutuhan produk dan status fitur](docs/PRD.md)
+- [Arsitektur, alur pembeli dan ERD inti](docs/DIAGRAM.md)
+- [Urutan checkout hingga pengiriman](#arsitektur) · [Pengujian](#pengujian)
 
 ## Kenapa OpenTopup
 
